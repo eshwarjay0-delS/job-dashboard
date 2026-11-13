@@ -118,3 +118,14 @@ test("reaching the scan cap is not reported as limited after the visible limit i
   assert.equal(result.excluded, 0)
   assert.equal(result.scanLimited, false)
 })
+
+test("contract crawler has no automatic schedule and manual trigger remains admin-gated", () => {
+  const vercel = JSON.parse(read("../../vercel.json"))
+  assert.equal((vercel.crons || []).some(job => job.path === "/api/crawl/run"), false)
+  const workflow = read("../../.github/workflows/crawl-freshness.yml")
+  assert.doesNotMatch(workflow, /^\s*schedule\s*:/m)
+  assert.match(workflow, /workflow_dispatch:/)
+  const manualRoute = read("../../src/app/api/crawl/jobs/route.ts")
+  assert.match(manualRoute, /export async function POST\(req: NextRequest\)/)
+  assert.match(manualRoute, /adminOf\(req\)/)
+})
