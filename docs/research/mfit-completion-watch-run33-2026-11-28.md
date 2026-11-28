@@ -4,6 +4,10 @@
 
 Remote GitHub source/commit/check-run and Vercel deployment/alias review, plus scoped prior-context retrieval. This is not an exhaustive chat search. No local checkout, tests/build, crawl, portal request, OAuth, model, outgoing email/WhatsApp, production DB/R2 write, or device interaction was performed.
 
+## Incident artifact retrieval
+
+- Targeted Library search for the 17 Oct 17:28 WhatsApp source/output DOCX returned the general `MarketFit_Resume_Tailoring_Research_Paper.md`; no incident-specific DOCX appeared among the returned results. This was not exhaustive Library paging, so absence is not proof the files do not exist.
+
 ## Canonical release
 
 - Master: `50e6eba7b75ddf28a67cf87a6895795e7`.
