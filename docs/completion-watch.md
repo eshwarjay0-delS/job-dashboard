@@ -1,14 +1,15 @@
-## 28 November 2026 20:01 UTC — Run32 route-budget correction
+## 2026-11-28 20:17:17 UTC — Run32 route-budget review blocked by required installed docs
 
-**Continue:** Complete the approved crawler safety slice without allowing the admin POST route to terminate a run early.
+**Continue:** Resolve the admin crawler route/runner duration mismatch without violating the repository's Next.js development gate.
 
 - Exact PR #649 head `883fbeb3d89926cb68e332571580a2453083002d` passed six remote gates: full CI `46183210926`, crawler freshness `46183210959`, manual-only `46183210924`, Plan/REA `46183210929`, Kompas baseline `46183210952`, and confirmed-skill `46183210939`.
-- Source review found the admin `POST /api/crawl/jobs` route had `maxDuration = 60`, while `runCrawl` can start portals for 230 seconds and allow each portal up to 60 seconds (290 seconds total). The follow-up raises the POST route to 300 seconds, matching the existing protected GET route and the runner's maximum, and adds a regression assertion. Exact-head validation for this follow-up is pending.
-- Vercel reports no preview deployment for the branch. Supabase project `ruajlrzmxzprmmngluxy` is ACTIVE_HEALTHY, but the migration ledger does not include `20261128194000_mfit_crawl_run_lease`; the service-only lease migration is not applied. Do not deploy the runner before the migration exists and is verified.
+- Source review found `POST /api/crawl/jobs` declares `maxDuration = 60`, while `runCrawl` can start portals for 230 seconds and allow each portal up to 60 seconds (290 seconds total). The compatibility GET route declares 300 seconds. This is a real acceptance gap.
+- A temporary follow-up commit `debe746bd08065fb1ff862977602fd074be8e27f` raised the POST route to 300 and added an assertion. That code change is being reverted because AGENTS.md requires the installed Next.js 16.3.8 docs before code edits; this scheduled runtime has no canonical checkout, dependencies or `node_modules/next/dist/docs`. Do not treat the attempted change as retained or validated. The follow-up full CI `46185131750` was still running at last check; five other checks were green. No final six-of-six claim.
+- Vercel reports no preview deployment for the branch. Supabase project `ruajlrzmxzprmmngluxy` is ACTIVE_HEALTHY, but migration `20261128194000_mfit_crawl_run_lease` is absent from the production migration ledger. Do not deploy the runner before the migration exists and is verified.
 - Production alias remains READY at `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; current master is `50e6eba7b75ddf28a67cf87a6895795e7`. No crawler code from #649 is live.
 - No local test/build, protected preview, database mutation, crawl, portal request or application submission occurred. Manual/on-demand only; 600 ms pacing, 25-second request timeout, clearance/freshness bounds, Robert Half manual-only and eTeam excluded.
 
-**Next gates:** exact-head remote checks; independent review; legitimate protected preview; controlled application of the service-only migration; production READY on the intended SHA and canonical alias; lock-only smoke. A real crawl still requires separate authorization.
+**Next gates:** restore a compliant checkout and installed docs; verify the supported project maxDuration; either raise the admin route within that limit or fit the runner to 60 seconds; add exact tests; pass full CI and all focused gates; independent review; protected preview; controlled lease migration; production READY + canonical alias; lock-only smoke. A real crawl still requires separate authorization.
 
 ## 28 November 2026 19:35 UTC — Run32 cross-instance crawler lease follow-up
 

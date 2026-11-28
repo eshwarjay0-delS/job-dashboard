@@ -99,3 +99,14 @@ The draft branch now adds a service-role-only PostgreSQL global crawler lease in
 Regression additions cover busy-lock rejection before any run row/portal work, RPC failure, token-bound release, lease retention on quarantine, service-only grants, expiry versus maximum route duration and HTTP 409 mapping. Existing timeout, worker-quarantine and signal-forwarding tests remain.
 
 This is source implementation only. The migration has not been applied, exact-head remote CI is pending, and the protected preview credential remains unavailable. No local test/build, crawl, portal request, production database mutation, preview, deployment or application submission occurred. Preserve manual/on-demand only, 600 ms pacing, 25-second request timeout, clearance/freshness/scan bounds, Robert Half manual-only and eTeam excluded. Next: exact-head CI, independent review, legitimate protected preview, controlled migration application, production READY+alias, then a separate authorized lock-only smoke. No live crawl without separate authorization.
+
+
+## Run32 route-budget review blocked by the installed Next.js documentation gate — 2026-11-28 20:17:17 UTC
+
+Source review of PR #649 found the primary admin `POST /api/crawl/jobs` route declares `maxDuration = 60`, while `runCrawl` uses a 230-second start window and a 60-second per-portal limit (up to 290 seconds). The compatibility GET route declares 300 seconds. The POST route can therefore terminate before the runner's intended bound.
+
+A temporary route/test change in commit `debe746bd08065fb1ff862977602fd074be8e27f` raised POST to 300 seconds. It is being reverted: `AGENTS.md` requires the installed Next.js 16.3.8 documentation before code edits, but this scheduled runtime has no canonical checkout, dependencies or `node_modules/next/dist/docs`. No code fix is retained and no local test/build is claimed. The prior exact-head CI on `883fbeb` was green; the temporary head's full CI `46185131750` was still in progress at the last check, so it is not counted as a final pass.
+
+The cross-instance lease migration `20261128194000_mfit_crawl_run_lease.sql` remains source-only and absent from the production migration ledger. Vercel lists no preview deployment for the branch. Production remains at READY SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; no crawler change is live. No crawl, portal request, DB mutation, protected preview or application submission occurred.
+
+Unblock with a compliant checkout and installed Next.js 16.3.8 docs. Confirm the project's supported maximum duration, then either raise POST within the supported cap or make the runner caller-budget-aware so the 60-second route cannot outlive its function. Add an exact regression, rerun CI, obtain independent review and protected preview, apply the service-only lease migration through the controlled DB process, and only then deploy and verify READY+alias. A live crawl remains separately authorized.
