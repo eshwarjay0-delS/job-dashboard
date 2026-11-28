@@ -1,3 +1,13 @@
+## 28 November 2026 21:28 UTC — Run33 exact release and crawler continuation
+
+- Master remains `50e6eba7b75ddf28a67cf87a6895795e7`; production deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky` is READY on `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`, and independent `job-dashboard-fawn.vercel.app` alias lookup agrees. Master is ahead; Vercel Git status is skipped by the ignored build step.
+- PR #649 actual head is `3aec5433b10a2382cf49a98d5aaad05d8a6e63f4` (body stale-cites `883fbeb3…); all six exact-head checks are SUCCESS. Static review confirms POST route maxDuration 60 vs runner 230s start deadline/60s portal allowance, GET route 300. Review comment 7246080712 records the blocker. Lease migration remains unapplied; protected preview absent. Keep draft.
+- #411 remains DRAFT/non-mergeable; uploaded-DOCX timeout sending is unapproved. Only explicitly selected same-account library original (exact bytes, NOT TAILORED) is approved. 17 Oct incident source/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt remain missing; no replay.
+- #466 remains stale draft/non-mergeable; no final DOCX/live match. #646 Gmail account-switch guard is live; four accounts max, proactive workers/scheduler/notifications/sending off; real OAuth/two-inbox/mobile acceptance missing. #651 filter semantics are unapproved and checks fail. #647 remains held until 29 Nov CT; S9 real model, 50 paired answers/human grade and native Windows/WhatsApp/mobile acceptance open.
+- This run used remote source/status review and scoped context retrieval only. No local test/build, protected preview, DB mutation, crawl/portal, model/OAuth, message or device acceptance.
+
+**Continue:** Fix #649 route budget and checked runner audit writes only with a compliant checkout and installed Next.js 16.3.8 docs, exact CI, review, protected preview and controlled migration; then release and lock-only smoke. If still blocked, continue independent source/status review. Keep #651 proposed and #647 owner-held; preserve #120/#168.
+
 ## 28 November 2026 20:34 UTC — Run32 late exact-status update
 
 - Current master: `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`; production alias independently READY on deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Master Vercel status is SKIPPED by the ignored build step. Run31 corrected full CI `46149931520`, Plan/REA schema `46149931539`, Kompas baseline `46149931485` are now SUCCESS.
