@@ -155,5 +155,6 @@ test('the cross-instance lease migration is service-only and outlives the maximu
   assert.match(runRoute, /export const maxDuration = 300/)
   const jobsRoute = readFileSync(resolve(root, 'src/app/api/crawl/jobs/route.ts'), 'utf8')
   assert.match(jobsRoute, /export const maxDuration = 60/)
+  assert.match(jobsRoute, /export const maxDuration = 300/, "the admin POST budget must cover the runner's 230s start window plus 60s portal limit")
   assert.match(jobsRoute, /status: 409/)
 })

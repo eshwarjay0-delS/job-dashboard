@@ -1,3 +1,15 @@
+## 28 November 2026 20:01 UTC — Run32 route-budget correction
+
+**Continue:** Complete the approved crawler safety slice without allowing the admin POST route to terminate a run early.
+
+- Exact PR #649 head `883fbeb3d89926cb68e332571580a2453083002d` passed six remote gates: full CI `46183210926`, crawler freshness `46183210959`, manual-only `46183210924`, Plan/REA `46183210929`, Kompas baseline `46183210952`, and confirmed-skill `46183210939`.
+- Source review found the admin `POST /api/crawl/jobs` route had `maxDuration = 60`, while `runCrawl` can start portals for 230 seconds and allow each portal up to 60 seconds (290 seconds total). The follow-up raises the POST route to 300 seconds, matching the existing protected GET route and the runner's maximum, and adds a regression assertion. Exact-head validation for this follow-up is pending.
+- Vercel reports no preview deployment for the branch. Supabase project `ruajlrzmxzprmmngluxy` is ACTIVE_HEALTHY, but the migration ledger does not include `20261128194000_mfit_crawl_run_lease`; the service-only lease migration is not applied. Do not deploy the runner before the migration exists and is verified.
+- Production alias remains READY at `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; current master is `50e6eba7b75ddf28a67cf87a6895795e7`. No crawler code from #649 is live.
+- No local test/build, protected preview, database mutation, crawl, portal request or application submission occurred. Manual/on-demand only; 600 ms pacing, 25-second request timeout, clearance/freshness bounds, Robert Half manual-only and eTeam excluded.
+
+**Next gates:** exact-head remote checks; independent review; legitimate protected preview; controlled application of the service-only migration; production READY on the intended SHA and canonical alias; lock-only smoke. A real crawl still requires separate authorization.
+
 ## 28 November 2026 19:35 UTC — Run32 cross-instance crawler lease follow-up
 
 **Continue:** Close the cross-instance gap in the approved manual crawler timeout fix without allowing duplicate portal work.
