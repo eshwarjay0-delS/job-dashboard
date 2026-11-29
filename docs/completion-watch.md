@@ -1303,3 +1303,12 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - Test-only correction commit `a8eff1ae651e7380e3a1681ee7b0aeae4567df0b` isolates `refine()`, expects the new no-file refusal for missing source and failed `sameResumeFacts`, and forbids `sendBaseline`, `sendSelectedOriginal`, or baseline delivery inside the refine function. No local tests were run.
 - The correction is on the existing #653 branch. Exact-head CI and focused WhatsApp recovery, confirmed-skill, Kompas baseline and Plan/REA checks must be read after this final documentation update; do not inherit old-head success. Keep DRAFT pending exact-head full CI and legitimate protected preview/review. No production deployment, real WhatsApp send/replay, R2 write, model call or DB mutation.
 - The 17 Oct 17:28 Chicago incident remains unverified; output DOCX, R2 version, webhook correlation, Meta outbound ID and signed receipt are missing. No historical replay/send.
+
+
+## 29 November 2026 02:45 UTC — Run32 PR #466 current-master safety audit
+
+**Continue:** approved confirmed-skill resume alignment is already live via #616; no merge of stale #466.
+
+- Current master `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7` vs #466 head `4c51e986c113d076499427ca12ca8ae5b705598f`: #466 is DRAFT, non-mergeable, based on a stale approval-provenance branch, 41 commits ahead/120 behind, with no checks.
+- Static source diff: #466 removes uncertainty/question and non-candidate/team/vendor attribution protections in resume-evidence; removes `roleScopedConfirmedSkillTerms` and the cross-role confirmed-skill mapping; changes role gaps to source-only; and deletes many negative tests. Current master already includes the owner-approved mapping via #616 plus those guards. Do not merge this branch.
+- PR #466 comment 7249589162 records the review. A clean restack must preserve current-master behavior and all negative tests, then pass exact-head CI and acceptance. No local execution.
