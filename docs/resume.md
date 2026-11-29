@@ -115,3 +115,8 @@ PR #591 remains fail-closed and DRAFT; durable explicit same-account Files/Libra
 The approved confirmed-skill attribution/role-gap source slice is present in the live lineage through 6f3cdcb and production SHA 593dff. Current source splits candidate clauses from team, colleague, client and organization clauses, and the deterministic final weave considers only relevant existing role bullets where the candidate explicitly confirmed the skill. The focused test source covers team attribution, temporal connectors and role-scoped placement. The JD remains target context, never candidate experience.
 
 No owner-authorized resume/JD/explicit-confirmation bundle or exported DOCX was processed in this run. The web 95% floor remains; 98% is a target, not a verified live match. No automatic final-DOCX correction/re-export/recheck was enabled. The next review still requires a real source bundle and inspection of the exported DOCX before any factual acceptance claim.
+
+
+## 29 November 2026 — Run43 factual resume/JD acceptance status
+
+The approved confirmed-skill attribution mapping remains in production via #616. No authorized original resume, JD and explicit skill-confirmation bundle was available in this run, and no exported DOCX was inspected. The 95% quality floor and 98% target are not live-match evidence; do not claim a 95–100%/98% verified match. No changes to candidate facts, employers, metrics, credentials or formatting were made.
