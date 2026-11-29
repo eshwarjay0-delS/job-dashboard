@@ -1,3 +1,13 @@
+## Run35 approval-provenance correction — 29 November 2026
+
+A prior section in this note cites a direct 27 October owner approval for the closest-library offline failsafe. The 28 November scoped prior-context retrieval did **not** recover that owner-authored message; it only surfaced the historical assistant/PR claim. Treat the 27 October fallback approval as unverified, not as authorization. Likewise, the 19 November explicit-selection/NOT TAILORED rule appears in prior assistant output, not recovered direct user wording.
+
+Direct user-authored context recovered from 11 October says preserve original WhatsApp resumes, organize/store only, do not reformat, and keep libraries separate by email. The 12 October message reinforces email-address-based classification/organization. These constraints are retained.
+
+The current canonical master source has an explicit-selection/path/email guard for the original fallback. This is source-level safety behavior only; it does not establish owner approval for timeout fallback or prove a document was sent. PR #411 body is corrected and remains DRAFT/non-mergeable. The closest-library, selected-library timeout, uploaded-original timeout send, and exact NOT TAILORED label remain unapproved.
+
+This retrieval was scoped; it does not establish access to every prior conversation. No send, replay, model call, R2 write, or device acceptance occurred.
+
 # WhatsApp offline library selection — owner correction, 19 November 2026
 
 ## Historical approval retained
