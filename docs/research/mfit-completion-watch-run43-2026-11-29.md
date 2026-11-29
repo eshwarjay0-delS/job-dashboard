@@ -35,3 +35,8 @@ Remote GitHub/Vercel APIs were available. No compliant local checkout, dependenc
 
 ## Next
 Follow up on the empty-result crawler review and resolve it only with a healthy-empty vs parse-failure policy and regression. PR #658 is green but preview is canceled and independent review is unavailable. Keep both release gates closed. Recover incident artifacts before any replay. Continue approved independent work only when safely executable.
+
+
+## Late reconciliation (15:03 UTC)
+
+Master advanced to `0d1ca129f2b471406dcaa1e9996cc6db49998e3f` from Run43 docs updates. Production alias remains READY at `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. PR #658 and #657 now both report `mergeable=false` / `mergeable_state=dirty` against their old base `d790f19c941bca495d164018eb578b07ea941c03`; overlapping docs were updated on master. Safely restacking code-only changes and rerunning exact-head CI requires a compliant checkout/dependencies/Next.js 16.3.8 docs, unavailable here. Do not merge or force-rebase.
