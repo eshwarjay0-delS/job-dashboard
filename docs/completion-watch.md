@@ -1,3 +1,19 @@
+## 29 November 2026 07:52 UTC — Run40 source review and exact gate refresh
+
+**Continue:** source-review the approved manual crawler reliability PR #649; do not merge or run the crawler until the database integration and protected-preview gates are complete.
+
+- Current master documentation commit: d790f19c941bca495d164018eb578b07ea941c03. Production is READY at dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky / SHA 3400742ba97d2cbc68e2df3e1795ce5c76d9a147; independent alias lookup agrees. Compare is 10 commits ahead/0 behind, docs-only. No runtime deploy.
+- #649 head 1f17924d86871576d3ebde5169aabbac430f48bb remains DRAFT. All six exact-head gates are confirmed SUCCESS: CI 46229051210; freshness 46229051265; manual-only 46229051264; Plan/REA 46229051199; Kompas baseline 46229051247; confirmed-skill 46229051190.
+- Current source review confirms admin POST maxDuration 300, fail-closed run-row creation/finalization, global service-only lease, abort propagation and bounded quarantine. Upsert/retirement RPCs lock the lease row and validate token+expiry in the same transaction. RLS, revokes, empty search_path and service_role-only EXECUTE are present. This closes the previous stale-worker write gap at source level.
+- The test suite remains mocked/static; no real PostgreSQL concurrency test was executed. Supabase production migration inventory lacks 20261128194000_mfit_crawl_run_lease; development branches are empty. No cost was incurred, no branch created, no migration applied. Exact PR-head Vercel preview lookup returned zero.
+- Source-review comment 7252792766 records the fence review and explicitly is not an approval. Last-known crawler freshness from Run39 is not refreshed here; no crawl or portal request.
+- Other priorities remain blocked as in Run39: disconnected WhatsApp and missing 17 Oct artifacts/receipt; no authorized resume/JD/confirmed-experience bundle or DOCX acceptance; Gmail #474 stale and no OAuth/two-inbox/mobile acceptance; Kompas #647 held by separate ship instruction, real 50-pair/human and native-device acceptance missing. No real messages, model runs, DB/R2 writes or device tests.
+- Local checkout/dependencies/Next.js docs and local code execution remain unavailable; GitHub remote source/Actions were accessible. MFit Completion Watch is enabled hourly; Safe Merge Gate and Kompas Continuous Voice Delivery are disabled; no separate Bible-Keeper was found.
+
+**Next:** add a disposable PostgreSQL CI integration (no Supabase branch cost) to test concurrent lease acquisition, stale token A rejection after token B reacquires, token B writes, and role boundaries; then require protected preview, rollback/review and production READY+alias. Keep #649 DRAFT, no migration/crawl.
+
+---
+
 ## 29 November 2026 07:10 UTC — Run39 exact-source and approval correction
 
 **Continue:** complete the approved manual crawler reliability slice in PR #649. Keep WhatsApp PR #653 proposed/unapproved because scoped prior-context retrieval did not recover direct owner wording; do not treat green tests as approval.
