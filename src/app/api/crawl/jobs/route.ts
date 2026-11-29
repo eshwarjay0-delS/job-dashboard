@@ -6,7 +6,7 @@ import { createServiceClient, serviceClientAvailable } from "@/lib/supabase/serv
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
-export const maxDuration = 60
+export const maxDuration = 300
 
 // GET /api/crawl/jobs — search the centralized crawl jobs table.
 // Contract-only is the default view (the product's identity); pass
