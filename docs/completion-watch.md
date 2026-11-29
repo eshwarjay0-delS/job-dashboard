@@ -1,5 +1,11 @@
 ## 29 November 2026 03:21 UTC — Run37 exact-head continuation
 
+## 29 November 2026 03:21 UTC — Run37 supplemental review (Gmail and lease fencing)
+
+- **Gmail/mobile PR #387 source comparison:** exact head `caf1515af0841d54350275b0905862dfc05c0ff7` is DRAFT/non-mergeable; its full CI and Kompas baseline pass, but no Plan/REA check is shown. Current master already matches its `digest.tsx`, mail page, dashboard-shell CSS, and dashboard-shell regression. Current master’s `mail-digest.ts` and account-isolation test are newer than the PR branch. The remaining `sidebar-nav.tsx` branch diff removes the current-master `resetGmailDataForAccountSwitch`/`refreshGmailDataForCurrentAccount` guard, so a wholesale restack would regress #646. Do not merge/restack #387 as-is. The UI code is present on master; OAuth, two-inbox collision, selected-From, reconnect and real-phone acceptance remain open.
+- **Crawler lease fencing finding:** #649’s fixed 15-minute lease is retained after a quarantined worker, but has no renewal or storage-write fencing. A non-cooperative operation that outlives the TTL may remain alive after another instance acquires the lease; tests do not prove an old-token write is rejected after expiry/reacquisition. Review comment [7250074766](https://github.com/eshwarjay0-delS/job-dashboard/pull/649#issuecomment-7250074766) records this. Add a durable fencing epoch/server-side write guard or narrow the guarantee; keep DRAFT.
+- **Run37 documentation head:** PR #650 head `0b772a05a6c0c179b7f16b2dfddeae21d2896dc8` has regression, schema and Kompas baseline SUCCESS; full CI is still IN_PROGRESS at Type-check. This update is documentation-only; no merge or release.
+
 ## Scope and limitation
 
 Remote GitHub source/status review, Vercel deployment/alias metadata, and a scoped prior-context search. This is not an exhaustive conversation search. The sandbox cannot resolve `github.com` (`git ls-remote` failed DNS), so no compliant local checkout, local tests/build, or installed Next.js 16.3.8 docs were available. GitHub remote CI was inspected; no production write, deploy, crawl, portal request, model call, OAuth, email/WhatsApp send, R2/DB mutation, or device interaction occurred.
