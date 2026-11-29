@@ -1,3 +1,22 @@
+## 29 November 2026 07:10 UTC — Run39 exact-source and approval correction
+
+**Continue:** complete the approved manual crawler reliability slice in PR #649. Keep WhatsApp PR #653 proposed/unapproved because scoped prior-context retrieval did not recover direct owner wording; do not treat green tests as approval.
+
+- **Production:** master `50e6eba7b75ddf28a67cf87a6895795e7`; canonical alias `job-dashboard-fawn.vercel.app` independently maps to READY production deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Master is nine documentation commits ahead, not a runtime release.
+- **#649 crawler reliability:** exact head `1f17924d86871576d3ebde5169aabbac430f48bb`; all six gates SUCCESS (CI 46229051210, freshness 46229051265, manual-only 46229051264, Plan/REA 46229051199, Kompas baseline 46229051247, confirmed-skill 46229051190). Source has POST maxDuration 300, 15-minute service-only lease, transactional token/expiry-fenced upsert and retirement RPCs, abort propagation and bounded quarantine. It remains DRAFT; no protected preview and no PostgreSQL integration.
+- Production migration `20261128194000_mfit_crawl_run_lease` and lease table are absent. Supabase dev-branch creation requires cost confirmation; no cost was incurred or confirmed. No crawl or portal request.
+- Production crawler freshness is poor: 14,566 rows, 12,407 active, 8,803 active contract; zero active contract rows seen in 14 days. Latest job seen 10 Nov 11:01 UTC; latest run found/upserted 6,818 on 10 Nov.
+- **WhatsApp:** iZap business has no connected number and is disconnected; no live inbound/outbound. The 17 Oct 17:28 Chicago incident lacks exact source/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt. No replay/send. #411 timeout-original-send remains unapproved.
+- **#653 approval correction:** exact-head five checks are green, but the scoped prior-context search found no direct user-authored 6 Nov approval for the precise no-baseline swipe-refine rule; keep DRAFT/unapproved pending direct owner approval.
+- **Resume:** #616 source is live; no authorized resume/JD/confirmed-experience bundle or exported DOCX acceptance. No 95–100%/98% live match claim.
+- **Gmail/mobile:** #646 guard is live; 3 sync rows/3 accounts, latest 10 Nov 14:44 UTC, none in 7 days. #474 is 18 ahead/116 behind and diverged. Four-account cap remains; proactive worker/scheduler/notifications/sending stay disabled.
+- **Kompas:** #647 S10 date gate does not authorize ship; separate explicit owner ship/first-deploy instruction required. Real 50-pair/human and native device acceptance remain open.
+- **Execution limits:** no local checkout/dependencies/Next.js docs or local tests; GitHub DNS fails. No protected preview. No production DB mutation, model/OAuth, email/WhatsApp send, R2 write or device test.
+
+Research: `docs/research/mfit-completion-watch-run39-2026-11-29.md`.
+
+---
+
 ## 29 November 2026 05:29 UTC — Run38 exact-head continuation
 
 **Continue:** review the approved swipe-refinement no-baseline slice (#653), then finish the manual crawler reliability gates (#649). Remote evidence is refreshed; the local checkout/preview walls remain.
