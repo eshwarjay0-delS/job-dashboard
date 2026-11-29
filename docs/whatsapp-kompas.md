@@ -174,3 +174,17 @@ The 17 Oct 17:28 Chicago incident remains unverified: exact input/output DOCX, p
 The live production lineage now contains the explicit same-account Files/Library fallback guard: only a user-explicit, depth-zero, root-bound DOCX selection with a valid account email and exact selected path can be sent unchanged, with the exact label **Original resume — NOT TAILORED**. The ordinary WhatsApp-uploaded DOCX is not eligible for this fallback. Unverified JD-only additions are a hard hold, not a deliverable shortfall. This is live through master commit 6f3cdcb and production SHA 593dff.
 
 The 17 October 2026 17:28 Chicago incident remains unverified. The generated output DOCX, per-run R2 object/version, webhook correlation, Meta outbound ID, signed delivery/read receipt and source-fact reconciliation remain missing. A Library DOCX search for 2026-10-17 22:28Z–2026-10-18 05:00Z found no matching output, which does not prove R2 absence. No replay or send was performed. The approved next WhatsApp code slice is the two-line JD + named-resume parser; current parser still requires at least three lines, so a two-line JD followed by “use the SOC resume” is not yet split. Keep ordinary two-line chat intact. Local implementation is blocked by the absent canonical checkout, installed dependencies and installed Next.js 16.3.8 docs; no code was changed here.
+
+
+## 29 November 2026 — Run32 swipe-reply no-baseline correction
+
+Direct prior-context retrieval recovered the owner's 6 November constraint: a failed swipe-reply refinement preserves the last delivered resume, sends **no original or partial baseline**, and explains the failure. Initial-JD offline fallback remains a separate, explicitly selected same-account Files/Library path.
+
+
+Current-master PR [#653](https://github.com/eshwarjay0-delS/job-dashboard/pull/653) changes the refine failure branches to text-only for provider unavailable/timeout/throw, incomplete or quality-held output, missing generated DOCX/source, and name/contact/employment-date verification failure. The refine-only baseline-send helper is removed; the existing rewrite and identity gates remain.
+
+
+PR #653 is DRAFT. At the last check, full CI 46214577299 and WhatsApp recovery 46214577266 were IN PROGRESS; Kompas baseline 46214577300 was SUCCESS. No local test/build, protected preview, production deployment, model call, R2 write or real WhatsApp send occurred.
+
+
+Durable refinement recovery (exact edit request/source snapshot, idempotency, retry and signed Meta reconciliation) remains unimplemented under issue #201. The 17 Oct 17:28 Chicago incident is still unverified: exact input/output DOCX, per-run R2 version, webhook correlation, Meta outbound ID and signed delivery/read receipt are missing. No historical replay or resend.
