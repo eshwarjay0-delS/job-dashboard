@@ -1,3 +1,13 @@
+## 29 November 2026 00:08 UTC — confirmed-skill alignment source and production audit
+
+**Continue:** Resume/JD factual alignment is implemented in source and deployed; real output acceptance is still open.
+
+- Direct 5 Nov user context recovered: explicitly confirmed skills may be mapped into relevant existing project bullets across roles; preserve underlying employers, clients and technical experience; do not add unrelated OCM claims. A direct 6 Nov correction was not recovered, so no extra scope is inferred.
+- Current master source includes non-candidate attribution filtering in `confirmedCandidateStatements`, `roleScopedConfirmedSkillTerms` and `roleScopedMissingTerms`; tests cover team/organization/vendor attribution and deterministic role-context gap candidates.
+- PR #595 is **closed**, superseded by merged #616 at `6f3cdcb261aa6aca19c82a743ab6efb55af01531`. Production SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147` is 45 commits ahead/0 behind that merge, so the source is in production. PR #595's source/test files are not identical to current master; do not reopen or merge the old branch.
+- The referenced handoff `docs/research/resume-confirmed-skill-master-restack-2026-11-23.md` returned NOT_FOUND; current `docs/resume.md` was used instead.
+- No owner-authorized resume/JD/explicit-confirmation bundle or exported DOCX was processed. No live 95–100% match or 98% result is claimed. The current-master confirmed-skill regression on PR #649 final head remains in progress.
+
 ## 29 November 2026 00:07 UTC — Run35 approval-provenance correction (WhatsApp fallback)
 
 **Continue:** The 17 Oct incident remains read-only/unverified; no fallback send is authorized from assistant summaries or PR text.
