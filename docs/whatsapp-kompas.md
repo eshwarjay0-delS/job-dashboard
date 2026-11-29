@@ -195,3 +195,11 @@ Prior Run45 notes said the two-line parser was directly approved on 22 November.
 ## 29 November 2026 — Run47 WhatsApp connection and incident recheck
 
 Read-only iZap status at 17:39:07 UTC still reports zero linked WhatsApp Business numbers and a disconnected registration; no inbound webhook, history backfill or outbound-send evidence exists. The previous one-hour signup link has expired; no replacement was generated and no message was sent. The 17 October 17:28 Chicago incident remains unverified because the exact source resume/JD, generated output DOCX, R2 object/version, webhook request correlation, Meta outbound ID and signed delivery/read receipt are unavailable. No replay is safe. PR #658's two-line parser remains Draft/unapproved after scoped retrieval failed to recover direct user-authored approval for that exact behavior. Current source also contains a 70% raw JD shortfall-delivery band with a 95% supported-coverage floor; direct owner approval for that exact threshold was not recovered. No parser or threshold behavior was changed.
+
+
+
+## 29 November 2026 — Run49 incident evidence refresh
+
+Read-only iZap at 19:28:16 UTC: the only business has **zero WhatsApp numbers**; registration is disconnected; webhooks, history backfill and sending are all `never`. A one-day iZap search for `resume` on 17 Oct in America/Chicago returned zero messages. Targeted Library search did not surface the exact source resume/JD, generated output DOCX, R2 object/version, webhook correlation, Meta outbound ID or signed delivery/read receipt; the search was partial and does not prove absence. No replay/send. The owner must connect the correct Meta number and recover the exact artifacts before any historical reconstruction or resend is considered.
+
+PR #653 no-baseline-on-failed-refinement is Draft/nonmergeable at `857de9be9cf74e7fcb7afa1c572d74bb3ad3dafc`; all five recorded gates pass, but direct approval for this exact PR behavior was not recovered in scoped prior-context search. Do not merge solely on green checks. PR #658 parser remains Draft/nonmergeable with four green gates and approval unverified. The 17 Oct incident and Oct 30 role-evidence rejection are distinct; neither is accepted as repaired by source tests alone.

@@ -255,3 +255,11 @@ The #646 account-switch snapshot guard remains live. The last recorded productio
 ## 29 November 2026 — Run47 production metadata check
 
 The read-only production `GET /api/gmail-sync` returned HTTP 200 with three account records and `maxAccounts=4`. Its `last_gmail_sync_at` and `last_calendar_sync_at` fields were null in this response. This is connection metadata only: no inbox contents, Gmail API/OAuth request, mutation, email send or phone test occurred. The bounded Retry-After repair from PR #458 and the account-switch guard from PR #646 are in the live production source. Issue #429 remains open for stale saved snapshot/freshness, two-inbox collision, selected-From, reconnect and narrow-phone acceptance. The Poke proactive worker, scheduler, notifications and sending remain disabled.
+
+
+
+## 29 November 2026 — Run49 Gmail/Poke continuation
+
+PR #626's source guard is already in current master and production source (blob SHA `70003d53e271320bf0a8b65eecc90cd7bb94d47c`, identical to PR head and the last recorded production blob). #626 is now test/docs-only and remains Draft/nonmergeable. Prior review reported four gates green; current status/run query returned empty. The regression coverage still needs a current-master restack, local tests, exact-head CI and review. Preserve #646 guard, four-account limit and account/thread/selected-From isolation.
+
+Issue #429 remains open: its 16 Nov evidence reported five Gmail 403 rateLimitExceeded errors and one unreadable history-page error. The application-chain route advertises `Retry-After: 30`, while the earlier UI path used fixed 15/40/65-second delays; that mismatch was a plausible contributor, not a proven sole cause. The #458 Retry-After fix is in the live lineage, but the stale snapshot/freshness and two-inbox/selected-From/reconnect/mobile acceptance remains open. This check did not perform OAuth or read inboxes. Poke worker, scheduler, notifications and sending remain disabled.

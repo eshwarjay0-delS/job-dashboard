@@ -235,3 +235,8 @@ A read-only production `GET /api/crawl/jobs?limit=5` returned HTTP 200 with an e
 ## Run48 approval-provenance correction
 
 Earlier Run48 wording called PR #617's location/remote filter approved based on repository/assistant summaries. Scoped prior-context retrieval did not recover direct owner approval; the 28 Nov owner constraint explicitly keeps these filters proposed, manual-only, and not approved to merge/deploy/crawl. Draft restack #661 was closed unmerged, its branch preserved, and #660 closed as duplicate. No crawler code is live. No crawl or portal request occurred.
+
+
+## 29 November 2026 — Run49 crawler status
+
+Run48 approval correction PR #662 is merged as `b3d496bf5683e4adfbde14bac70b183b9060ac43`; it is documentation-only. The latest recorded contract feed smoke (Run47) was HTTP 200 with an empty 14-day list and no scan-cap warning; the latest recorded crawl remains 10 Nov. Direct public route reads were inaccessible in this Run49 check, so that is historical evidence, not a fresh query. PR #657 remains Draft/nonmergeable with six green checks; independent review, protected preview, isolated Supabase branch cost confirmation and rollback are still missing. The service-only lease migration remains unapplied. PR #617 location/remote filters are proposed/unapproved; keep the crawler manual/on-demand, with no cron, portal request, crawl, migration or production row mutation.
