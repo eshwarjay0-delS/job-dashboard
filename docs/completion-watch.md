@@ -1,3 +1,18 @@
+## 29 November 2026 02:10 UTC — Run32 approved WhatsApp refinement safety and master backlog
+
+**Continue:** PR #653 is a current-master, reviewable safety restack for the owner's 6 Nov correction. Failed swipe-reply refinement must preserve the previously delivered resume, send no original/partial baseline, and explain the failure. Initial-JD offline fallback remains separately limited to an explicitly selected same-account Files/Library item.
+
+- PR #653 https://github.com/eshwarjay0-delS/job-dashboard/pull/653 is DRAFT, based on master `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`. Code `91f980f1972ad9c99a5dc72bee6004c923bf8228` removes the refine baseline-send helper and changes provider unavailable/throw/timeout, incomplete or held output, missing DOCX/source, and identity/date mismatch to text-only. Test commit `e4f1ef6a55740b77a8ec6fc3d6234a0e42020abb` adds a source-contract regression to the already-wired WhatsApp suite. Current exact head is `e7a35a3023dd9c85366e110dd13eb42f85d0fa49`: WhatsApp recovery `46214768690`, confirmed-skill regression `46214768682`, Kompas baseline `46214768679`, and Plan/REA `46214768691` are SUCCESS; full CI `46214768674` remains IN PROGRESS at migration asset closure. No local execution.
+- PR #652 was closed as superseded because it was based on production SHA 3400742 while master had advanced to 50e6. The code/test changes were recreated on #653. No code merged from #652.
+- Durable failed-refinement recovery (exact request/source snapshot, idempotency, retry and signed Meta reconciliation) is still unimplemented under issue #201. No automatic retry is promised. The 17 Oct 17:28 Chicago incident remains unverified: exact input/output DOCX, R2 object/version, webhook correlation, Meta outbound ID and signed delivery/read receipt are missing. No replay/send.
+- PR #321/#330 remain DRAFT historical/broader pair-CAS branches; #321 exact-head source gates passed but protected preview failed due the private KOMPAS_VERCEL_API_TOKEN, and #330 full CI failed at an unrelated Kompas question/auth-stamp test. Do not merge or deploy those stale branches.
+- PR #649 manual crawler reliability remains DRAFT at exact head `509b8f7756cdaecafa082560d21f2028293c75b1`; all six exact-head remote gates are SUCCESS. No protected preview exists and service-only lease migration `20261128194000_mfit_crawl_run_lease` is unapplied. No crawl/portal request or DB mutation. Keep manual-only, 600ms pacing, 25s request timeout, 14-day freshness/clearance bounds, Robert Half manual-only, eTeam excluded.
+- PR #647 Kompas S10 remains owner-gated until 29 Nov CT; its exact-head six gates are green, but no merge/deploy/device acceptance yet. The 50 real paired answer/human review and native Windows/phone/WhatsApp voice/session acceptance remain open.
+- Resume/confirmed-skill source alignment is live in the production descendant of #616, but no authorized resume/JD/explicit-confirmation bundle or exported DOCX was processed. No live 95–100% or 98% match claim.
+- Gmail #646 account-switch guard is in current production. Poke-inspired four-account cap remains; proactive worker/scheduler/notifications/sending are disabled. Multi-inbox OAuth and narrow-phone acceptance are not verified.
+
+Canonical production alias `job-dashboard-fawn.vercel.app` remains READY at SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; master is `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`, nine documentation-only commits ahead. PR #653 is not deployed. No real email/WhatsApp, model call, R2 write, protected preview, production DB mutation, or user-device interaction occurred.
+
 ## 28 November 2026 13:35 UTC — run31 source-data validation correction
 
 - The first Plan/REA source update `4c6458baa0cb1e693a64e12ebea4aeadf7e674e0` failed full CI `46149755499`: a run31 REA record was inserted as an `unshift()` statement inside the array, causing a parser error at `src/lib/rea-register.ts:10:3959`. It was corrected in commit `1d7a24f241a7613bba293338cae28809160ccd20`; exact-head Plan/REA schema run `46149931539` is SUCCESS.
@@ -1278,3 +1293,22 @@ Continue: release the validated merged Gmail guard through the documented [ship]
 ### Run 30 Gmail release attempt correction
 
 The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2BdLdfPyoNEDStbbyghw) failed TypeScript at src/lib/plan-vision-journal.ts:648 because delivery="deploying" is outside the allowed enum. This is a documentation-schema error, not a Gmail source/test failure. The release entry is being corrected to the allowed "in progress" value; quality gates remain unchanged. Live alias is still the previous READY SHA fefaaf1. A single corrected [ship] commit will retrigger the normal production gate.
+
+
+## 29 November 2026 02:34 UTC — Run 32 PR #653 stale test correction
+
+**Continue:** owner-approved swipe-reply refinement must never send a baseline or partial resume after failure; the previous delivered file remains unchanged and the bot explains the hold. Initial-JD fallback remains a separate explicit same-account Files/Library path.
+
+- PR #653 exact head before correction `e7a35a3023dd9c85366e110dd13eb42f85d0fa49` full CI `46214768674` failed one existing test in `scripts/tests/resume-guards.test.mjs`: it expected identity/contact/date failure to send the chosen baseline and asserted the prior refusal text. The #653 route change is the approved text-only policy, so the assertions were stale, not a reason to restore baseline sends.
+- Test-only correction commit `a8eff1ae651e7380e3a1681ee7b0aeae4567df0b` isolates `refine()`, expects the new no-file refusal for missing source and failed `sameResumeFacts`, and forbids `sendBaseline`, `sendSelectedOriginal`, or baseline delivery inside the refine function. No local tests were run.
+- The correction is on the existing #653 branch. Exact-head CI and focused WhatsApp recovery, confirmed-skill, Kompas baseline and Plan/REA checks must be read after this final documentation update; do not inherit old-head success. Keep DRAFT pending exact-head full CI and legitimate protected preview/review. No production deployment, real WhatsApp send/replay, R2 write, model call or DB mutation.
+- The 17 Oct 17:28 Chicago incident remains unverified; output DOCX, R2 version, webhook correlation, Meta outbound ID and signed receipt are missing. No historical replay/send.
+
+
+## 29 November 2026 02:45 UTC — Run32 PR #466 current-master safety audit
+
+**Continue:** approved confirmed-skill resume alignment is already live via #616; no merge of stale #466.
+
+- Current master `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7` vs #466 head `4c51e986c113d076499427ca12ca8ae5b705598f`: #466 is DRAFT, non-mergeable, based on a stale approval-provenance branch, 41 commits ahead/120 behind, with no checks.
+- Static source diff: #466 removes uncertainty/question and non-candidate/team/vendor attribution protections in resume-evidence; removes `roleScopedConfirmedSkillTerms` and the cross-role confirmed-skill mapping; changes role gaps to source-only; and deletes many negative tests. Current master already includes the owner-approved mapping via #616 plus those guards. Do not merge this branch.
+- PR #466 comment 7249589162 records the review. A clean restack must preserve current-master behavior and all negative tests, then pass exact-head CI and acceptance. No local execution.
