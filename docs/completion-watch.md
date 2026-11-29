@@ -1417,3 +1417,11 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - **Execution wall:** remote GitHub/Vercel APIs available, but no compliant checkout/dependencies/Next.js docs/local code execution. No deployment, crawl, portal request, OAuth/model, outbound email/WhatsApp, R2/DB mutation or owner-device interaction.
 
 **Next:** follow the #657 empty-result finding without code changes until the crawler distinguishes a healthy zero-results portal from a parse failure; then validate the chosen retirement policy and regression in a compliant environment. #658 is exact-head green but preview is canceled and independent review unavailable. Keep both release gates closed; continue other approved work only if it can be safely executed. No completion claim.
+
+
+## 29 November 2026 15:03 UTC — Run43 late status: PR restack required
+
+- Current master is now `0d1ca129f2b471406dcaa1e9996cc6db49998e3f` after the Run43 documentation commits. Production alias remains READY at `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; no runtime changes.
+- PR #658 head `e954066003faa791d603adaec5ba8b751e376f55` and PR #657 head `a7882f16864b91df207cbbe2bb6ba4a416acb06d` are unchanged, but both now report `mergeable=false` / `mergeable_state=dirty` against master. Their base is still `d790f19c941bca495d164018eb578b07ea941c03`; overlapping documentation files changed on master during Run43, so a safe restack/conflict resolution is required. Do not merge or force-rebase from remote.
+- **Exact wall:** no compliant local checkout/dependencies/Next.js 16.3.8 docs or code execution. The approved code-only restack and fresh exact-head CI cannot be done safely here. This is newly discovered; do not repeat the earlier “mergeable” status.
+- Automation coordination: MFit Completion Watch is enabled; MFit Safe Merge Gate and Kompas Continuous Voice Delivery are disabled; no active Bible-Keeper audit was found. No duplicate voice work started.
