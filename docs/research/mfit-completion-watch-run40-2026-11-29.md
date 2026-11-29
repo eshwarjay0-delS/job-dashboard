@@ -39,7 +39,9 @@ The PostgreSQL integration job **passed on initial head f3aabbe** in full CI run
 - Contract job data is stale; manual/on-demand only, no cron. Keep proposed #653 no-baseline swipe-refine unapproved.
 - Kompas: #647 date gate is not release authorization; real 50-pair/human grading, native Windows/mobile/WhatsApp acceptance, refresh-token issue #147 and session convergence #148 remain open.
 
-## CI trigger correction\n\nInitial PR #656 ran its checks only on head f3aabbe; later branch updates through GitHub file APIs did not trigger another workflow run. A fresh branch based on that updated source/docs is being opened as a new PR so GitHub Actions will validate the latest head. The initial PostgreSQL pass remains useful evidence but is not a substitute for current-head checks.\n\n## Evidence and commits
+## CI trigger correction
+
+Initial PR #656 ran its checks only on head f3aabbe; later branch updates through GitHub file APIs did not trigger another workflow run. A fresh branch based on that updated source/docs is being opened as a new PR so GitHub Actions will validate the latest head. The initial PostgreSQL pass remains useful evidence but is not a substitute for current-head checks.\n\n## Evidence and commits
 
 - Current-master source restack commits: `9bf4116d809da3440462b50ae1a2bfc6df722fb3`, `6896dfe4775abab35285b3301be2e7336302ceae`, `53fad8a97a4472b5e813c46fb96a0ebbe19c230`, `b1f3c1a897b5d15cfa1f2ffc4d77e99055cf88f5`, `f0c02ce031d3f739f3f1ad7bf10b39307f6f504d`, `72521b1a3b1e7ba7e70642be098729b7669fbd0`, `e911f98d2e3896d76de425bb9b35b8cd061778f6`, `de8e7d238d8e253fa1a3e9e89138b385be86603e`.
 - Integration-test/migration/workflow commits: `06fd85cb841fb8e68427995fed23e352abe12aa7`, `55ddb3726ab2e080c6db3da7d06d970a8ede476e`, `c448d5ef8a7aa861db0bc9501075904af9cfc71b`, `db6033208201a74e1037af7a0ac7cd485fa50394`.
