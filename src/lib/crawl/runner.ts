@@ -62,9 +62,12 @@ export async function runCrawl(onlyPortals?: string[]): Promise<CrawlResult[]> {
   // quarantined or crawlEach throws after starting work, leave the DB lease to expire.
   let safeToRelease = true
   try {
-    const runId: string = (await service.from("mfit_crawl_runs").insert({
+    const { data: runRecord, error: runInsertError } = await service.from("mfit_crawl_runs").insert({
       portals: adapters.map(a => a.portal),
-    }).select("id").single()).data?.id ?? ""
+    }).select("id").single()
+    if (runInsertError) throw new Error(`Unable to create crawler audit run: ${runInsertError.message}`)
+    if (!runRecord?.id) throw new Error("Unable to create crawler audit run: missing run id")
+    const runId = runRecord.id
 
     // Several firms at once (each firm still one request at a time, 600 ms apart), the order turning by the day, and
     // nothing started after 230 s nor running past 60 s, so the run ends inside the function's 300 s.
@@ -82,14 +85,13 @@ export async function runCrawl(onlyPortals?: string[]): Promise<CrawlResult[]> {
     const totalUpserted = results.reduce((n, r) => n + r.upserted, 0)
     const errors = results.filter(r => r.error).map(r => ({ portal: r.portal, error: r.error as string }))
 
-    if (runId) {
-      await service.from("mfit_crawl_runs").update({
-        finished_at: new Date().toISOString(),
-        jobs_found: totalFound,
-        jobs_upserted: totalUpserted,
-        errors,
-      }).eq("id", runId)
-    }
+    const { error: completionError } = await service.from("mfit_crawl_runs").update({
+      finished_at: new Date().toISOString(),
+      jobs_found: totalFound,
+      jobs_upserted: totalUpserted,
+      errors,
+    }).eq("id", runId)
+    if (completionError) throw new Error(`Unable to finalize crawler audit run ${runId}: ${completionError.message}`)
     return results
   } finally {
     if (safeToRelease) {
