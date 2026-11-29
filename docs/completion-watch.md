@@ -1511,3 +1511,16 @@ Scoped prior-context retrieval did **not** recover direct owner approval for PR 
 - **Execution wall:** no compliant checkout, dependencies or installed Next.js docs; `git ls-remote` cannot resolve github.com. Prior Vercel sandbox restore returned 402; no new billable sandbox was created. No local tests/build, code change, deployment, model/OAuth, crawl, R2/DB write, outbound message or device acceptance.
 
 **Continue:** source-only review/restack planning for #626 is available remotely, but the actual safe restack and code validation require a compliant checkout. Keep it Draft until current-master reconciliation, exact-head CI, independent review and protected preview. #417 needs the checkout plus authorized sources/credential/final DOCX. The 17 Oct incident needs the connected Meta number and exact source/output/provider artifacts before any replay. No blanket backlog completion claim.
+
+
+## 29 November 2026 20:57 UTC — Run50 source reconciliation and Gmail cap test
+
+- **Run49 merged:** documentation PR #663 merged as 64ebc4c42f55683e471645bb78cb50325b43ffec; no runtime behavior. Production alias remains READY at deployment dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky, runtime SHA 3400742ba97d2cbc68e2df3e1795ce5c76d9a147. Current master is documentation-only ahead of runtime; no deploy.
+- **Gmail:** #626 guard/test match master and the duplicate PR was closed. #435 digest/page/CSS match master, but its stale sidebar removes account-switch guards and mail-digest omits the four-account limit; no wholesale merge. #665 adds only the approved migration LIMIT 4 test and CI wiring, remote checks pending. Poke remains OFF.
+- **Resume:** #417 Draft on base #414, head 3ef8e54cc5e799cb7fbcc60c6a4c2e9b0963255d; three checks pass, full CI/baseline missing. Approved scope is final-DOCX score/feedback only. Source/JD/confirmed-experience, Gemini key and final DOCX unavailable.
+- **WhatsApp 17 Oct 17:28 Chicago:** fresh iZap: zero linked numbers, disconnected, no webhook/history/sending, zero resume hits on the date. Exact source/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt missing. No send/replay; #411 draft/dirty and no exact-head check runs.
+- **Crawler:** location/remote filters unapproved/manual-only. #657 draft/dirty; no migration, crawl, portal request or DB write.
+- **Kompas:** #647 S10 owner-held; real 50-pair/human/native Windows/web/WhatsApp/mobile acceptance remains open. Voice automation disabled.
+- **Execution:** local clone failed DNS resolution for github.com; no local tests/build/device acceptance. Remote source review is available.
+  
+**Continue:** review exact-head remote CI for #665 and merge only if green and independently reviewed. Then resume #417; WhatsApp requires the correct Meta connection and original correlated artifacts before replay.
