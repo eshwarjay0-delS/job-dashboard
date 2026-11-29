@@ -1,5 +1,10 @@
 ## 29 November 2026 03:21 UTC — Run37 exact-head continuation
 
+### Run37 Plan & Vision CI update — 29 Nov 2026 03:26 UTC
+
+- Documentation PR #650 final head `e3549d001cf076e026b7671266cb073e09aab878` is open, non-draft and mergeable. The four checks that passed on earlier head `0b772a05a6c0c179b7f16b2dfddeae21d2896dc8` are not transferable.
+- On `0b772`, regression, schema and Kompas baseline completed SUCCESS; full CI was still IN_PROGRESS at Type-check. No check-runs are currently visible for final head `e3549`; do not merge the documentation branch until exact-head checks complete. No protected preview is required for this documentation-only PR.
+
 ## 29 November 2026 03:21 UTC — Run37 supplemental review (Gmail and lease fencing)
 
 - **Gmail/mobile PR #387 source comparison:** exact head `caf1515af0841d54350275b0905862dfc05c0ff7` is DRAFT/non-mergeable; its full CI and Kompas baseline pass, but no Plan/REA check is shown. Current master already matches its `digest.tsx`, mail page, dashboard-shell CSS, and dashboard-shell regression. Current master’s `mail-digest.ts` and account-isolation test are newer than the PR branch. The remaining `sidebar-nav.tsx` branch diff removes the current-master `resetGmailDataForAccountSwitch`/`refreshGmailDataForCurrentAccount` guard, so a wholesale restack would regress #646. Do not merge/restack #387 as-is. The UI code is present on master; OAuth, two-inbox collision, selected-From, reconnect and real-phone acceptance remain open.
