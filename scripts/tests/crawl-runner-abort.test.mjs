@@ -73,7 +73,7 @@ test('runner forwards the portal signal to fetch and lease-fenced write RPCs', a
   }
   const { runCrawl } = loadTS('src/lib/crawl/runner.ts', {
     '@/lib/supabase/service': { createServiceClient: () => service },
-    './adapters": { ADAPTERS: [adapter] },
+    './adapters': { ADAPTERS: [adapter] },
     './classify': { classifyWorkType: () => 'contract', normalizeDate: () => null },
     './collect': collect,
     './text': { scrubContacts: text => text },
