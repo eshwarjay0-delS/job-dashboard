@@ -1,5 +1,13 @@
 # Resume — Master Vision
 
+## Run35 confirmed-skill source/deployment status — 29 November 2026
+
+- Direct 5 Nov user context approves mapping explicitly confirmed skills into relevant existing project bullets across roles while preserving employers, clients and technical experience and excluding unrelated OCM. The direct 6 Nov correction was not recovered, so no extra scope is inferred.
+- Current master contains non-candidate attribution filtering, role-context checks for confirmed skills, deterministic role-scoped gap candidates and a guarded final weave/restore. Tests cover team attribution and context fit.
+- PR #595 is closed, superseded by merged #616. Production SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147` is 45 commits ahead/0 behind merge `6f3cdcb261aa6aca19c82a743ab6efb55af01531`; this source is deployed.
+- Real acceptance is still pending: owner-authorized resume/JD/explicit-confirmation bundle and exported DOCX inspection. No live 95–100% or 98% match is claimed. The referenced handoff `docs/research/resume-confirmed-skill-master-restack-2026-11-23.md` is missing; this current note is the accessible handoff.
+
+
 *Draft captured 2026-10-17 from the owner's existing product. Owner to review and correct — this is the starting point, not the final word.*
 
 ## The one-liner
