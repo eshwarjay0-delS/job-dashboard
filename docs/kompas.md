@@ -131,3 +131,7 @@ The current production alias remains READY at 593dff; master is dc4f82a, two com
 ## 29 November 2026 — Run43 chief relevance and native acceptance status
 
 No source behavior changed in this run. PR #647 S10 remains owner-held; the 29 Nov date is not ship authorization. Actual 50 authenticated Kompas/ChatGPT answer pairs with source-matched resume/JD and independent human scoring, plus native Windows/web/WhatsApp/mobile voice and session acceptance, remain open. Deterministic CI and source review do not establish real-model quality, 98% relevance, or native-device success. No model call or device interaction was performed.
+
+## 29 November 2026 — Run47 production release and S10 hold
+
+Production `/kompas/version.json` reports build `kompas-20261128-s9` at SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; `/api/kompas/desktop-version` reports desktop `0.8.8`. The canonical GitHub release asset was updated 28 November and is the current published installer. PR #647 S10 remains owner-held; the 29 November date was a hold-expiry date, not permission to make it the first production deployment. Issue #120's 50 real same-question pairs and independent human scorecards, #147 refresh-token isolation, #148 cross-device session discovery, #152 protected-preview acceptance, and #168/#179/#192/#193 release/AI Answer/UAC/sign-in issues remain open. No model call or native Windows, phone or WhatsApp device test was performed. The separate Kompas Continuous Voice Delivery automation is disabled; no duplicate voice work was started.

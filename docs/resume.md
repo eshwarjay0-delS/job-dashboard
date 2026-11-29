@@ -36,7 +36,7 @@ The resume workshop inside MarketFit: build it, format it, fit it to each job de
 
 ## Standing rules (never break)
 
-- **95–100% JD match, undoubtedly.** Every tailored resume reports its measured JD keyword coverage — WhatsApp caption, web result headline — and repair passes climb toward the 98% target. Below 95%, the result says so plainly.
+- **95–100% factual JD-coverage goal.** Measure the exported DOCX against the exact JD and the candidate's source or explicitly confirmed experience. Show every remaining gap plainly; never invent claims to improve the score. The 98% default was assistant wording, not a separate owner-set target.
 - **Tailoring re-presents; it never fabricates.** No invented metrics, platforms, certifications, or backdated experience. Honest gaps are listed (tap-to-add), never faked.
 - There is no single resume — there's the right resume per job.
 
@@ -120,3 +120,7 @@ No owner-authorized resume/JD/explicit-confirmation bundle or exported DOCX was 
 ## 29 November 2026 — Run43 factual resume/JD acceptance status
 
 The approved confirmed-skill attribution mapping remains in production via #616. No authorized original resume, JD and explicit skill-confirmation bundle was available in this run, and no exported DOCX was inspected. The 95% quality floor and 98% target are not live-match evidence; do not claim a 95–100%/98% verified match. No changes to candidate facts, employers, metrics, credentials or formatting were made.
+
+## 29 November 2026 — Run47 threshold and approval provenance correction
+
+The current production WhatsApp acceptance helper has a 70% raw job-post shortfall-delivery band with a 95% supported-coverage floor; it can disclose a raw JD gap rather than treating it as a clean 95–100% match. Scoped prior-context retrieval did not recover direct owner approval for that exact 6 November threshold. This run did not change it. Do not report a live 95–100% match from unit tests or a coverage number alone: require the exact source resume, JD, explicit skill confirmations and exported DOCX. PR #417's direct 3 November approval covers Gemini's final-DOCX score/feedback and missing/weak keyword identification only; automatic correction, re-export and recheck remain unapproved.

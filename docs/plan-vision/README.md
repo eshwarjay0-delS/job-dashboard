@@ -20,7 +20,7 @@ This is durable, repository-versioned developer documentation. It does not silen
 
 ## Sources and precedence
 
-Gmail and Apply follow `docs/gmail.md` and `docs/apply.md`. Resume incorporates the owner's latest 98% target, identity separation, substantive role writing and single-delivery requirements; the older 95% wording is historical. Kompas combines its shared-release and voice reliability contracts with the owner's combined-source, dual-depth and reusable-knowledge requirements. Unknown verification status remains unknown.
+Gmail and Apply follow `docs/gmail.md` and `docs/apply.md`. Resume follows the owner's direct 3 Nov 2026 95–100% goal for genuinely supported JD requirements, identity separation, substantive role writing and single delivery. The 98% default was assistant wording, not a separate owner-set target; no live score is accepted without exact-JD and confirmed-experience review of the exported DOCX. Kompas combines its shared-release and voice reliability contracts with the owner's combined-source, dual-depth and reusable-knowledge requirements. Unknown verification status remains unknown.
 
 ## Authorization and exports
 
