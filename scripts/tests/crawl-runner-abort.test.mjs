@@ -80,7 +80,7 @@ test('runner forwards the portal signal to fetch and storage operations', async 
 })
 
 
-function leaseRunner({ acquired = true, acquireError = null, quarantined = false } = {}) {
+function leaseRunner({ acquired = true, acquireError = null, quarantined = false, runInsertError = null, missingRunId = false, finishError = null } = {}) {
   const calls = []
   let fromCalls = 0
   let crawlCalls = 0
@@ -96,8 +96,20 @@ function leaseRunner({ acquired = true, acquireError = null, quarantined = false
       fromCalls++
       assert.equal(table, 'mfit_crawl_runs')
       return {
-        insert() { return { select() { return { single: async () => ({ data: { id: 'lease-run' }, error: null }) } } } },
-        update() { return { eq() { return { then(resolve, reject) { return Promise.resolve({ error: null }).then(resolve, reject) } } } } },
+        insert() { return { select() { return { single: async () => ({ data: missingRunId ? null : { id: 'lease-run' }, error: runInsertError }) } } } },
+        update() {
+          return {
+            eq(column, value) {
+              assert.equal(column, 'id')
+              assert.equal(value, 'lease-run')
+              return {
+                then(resolve, reject) {
+                  return Promise.resolve({ error: finishError }).then(resolve, reject)
+                },
+              }
+            },
+          }
+        },
       }
     },
   }
@@ -154,6 +166,31 @@ test('the cross-instance lease migration is service-only and outlives the maximu
   const runRoute = readFileSync(resolve(root, 'src/app/api/crawl/run/route.ts'), 'utf8')
   assert.match(runRoute, /export const maxDuration = 300/)
   const jobsRoute = readFileSync(resolve(root, 'src/app/api/crawl/jobs/route.ts'), 'utf8')
-  assert.match(jobsRoute, /export const maxDuration = 60/)
+  assert.match(jobsRoute, /export const maxDuration = 300/, 'the admin POST route must cover the runner budget')
   assert.match(jobsRoute, /status: 409/)
+})
+
+
+test('a failed crawler run-row insert fails closed before portal work and releases its lease', async () => {
+  const runner = leaseRunner({ runInsertError: { message: 'audit insert denied' } })
+  await assert.rejects(runner.runCrawl(), /Unable to create crawler audit run: audit insert denied/)
+  assert.equal(runner.crawlCalls, 0, 'no portal work starts without a persisted run row')
+  assert.equal(runner.fromCalls, 1, 'the failed run-row insert is the only database table operation')
+  assert.deepEqual(runner.calls.map(call => call.name), ['acquire_mfit_crawl_run_lease', 'release_mfit_crawl_run_lease'])
+})
+
+test('a missing crawler run id fails closed before portal work and releases its lease', async () => {
+  const runner = leaseRunner({ missingRunId: true })
+  await assert.rejects(runner.runCrawl(), /Unable to create crawler audit run: missing run id/)
+  assert.equal(runner.crawlCalls, 0)
+  assert.equal(runner.fromCalls, 1)
+  assert.deepEqual(runner.calls.map(call => call.name), ['acquire_mfit_crawl_run_lease', 'release_mfit_crawl_run_lease'])
+})
+
+test('a completion-write error is surfaced after drained work and releases the lease', async () => {
+  const runner = leaseRunner({ finishError: { message: 'finalization denied' } })
+  await assert.rejects(runner.runCrawl(), /Unable to finalize crawler audit run lease-run: finalization denied/)
+  assert.equal(runner.crawlCalls, 1)
+  assert.equal(runner.fromCalls, 2)
+  assert.deepEqual(runner.calls.map(call => call.name), ['acquire_mfit_crawl_run_lease', 'release_mfit_crawl_run_lease'])
 })
