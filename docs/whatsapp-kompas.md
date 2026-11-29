@@ -181,3 +181,11 @@ The 17 October 2026 17:28 Chicago incident remains unverified. The generated out
 The approved two-line JD + named-resume parser PR #658 exact head `e954066003faa791d603adaec5ba8b751e376f55` has full CI, Kompas baseline, Plan/REA and confirmed-skill gates SUCCESS. Source review found no parser defect, but protected preview and independent review are missing; no merge, deploy or real intake acceptance. The PR body records direct owner approval from 22 Nov; scoped prior-context retrieval did not independently recover the original wording.
 
 The 17 Oct 17:28 failure remains unverified: iZap is disconnected, no number/inbound/outbound/history is recorded, and targeted Library/Gmail searches found no original files/threads. Exact source/output DOCX, R2 version, webhook correlation, Meta outbound ID and signed receipt are missing. No send or replay. See the Run43 research note for evidence and blockers.
+
+
+## 29 November 2026 — Run44 WhatsApp status
+
+PR #658 exact head `e954066003faa791d603adaec5ba8b751e376f55` has full CI, baseline, Plan/REA and confirmed-skill gates green. The narrow source review found no parser defect: the two-line split requires a job-post signature plus a bounded named-resume instruction; ordinary short chat remains unsplit. Vercel preview `dpl_8TWc36ZWPEXBPHRuTy9UUTijb5hf` was CANCELED by the project's ignored-build-step policy. No bypass, merge, production deploy or real intake/DOCX acceptance. The PR body records owner approval from 22 Nov, but scoped prior-context search did not independently recover the exact wording.
+
+
+The 17 Oct 17:28 Chicago incident remains unverified: iZap status checked 13:50 UTC reports no connected number, inbound webhook, history backfill or proven outbound. Exact source/output DOCX, R2 object/version, webhook correlation, Meta outbound ID and signed receipt are missing. No send/replay. See the Run44 research note.
