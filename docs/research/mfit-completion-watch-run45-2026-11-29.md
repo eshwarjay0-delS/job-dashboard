@@ -46,3 +46,8 @@ Restack #658 and #657 on current master in a compliant checkout, read the instal
 ## Documentation schema correction
 
 Initial PR #659 head `4e49904d814cbef75d55dbf054fd0481a943a112` Plan/REA schema run `46282623451` failed because a prior REA source path named `supabase/migrations/20261128194000_mfit_crawl_run_lease.sql`, which exists on PR #657 but not master. The locator was corrected to `origin/fix/crawler-postgres-fencing-run40-ci-retrigger:supabase/migrations/20261128194000_mfit_crawl_run_lease.sql`; the migration remains unmerged/unapplied. The corrected exact head must pass all remote checks before merge.
+
+
+## Journal syntax correction
+
+The second Run45 schema run `46282824267` failed at line 19 with `Expected ',', got '{'` because the correction commit omitted the trailing comma after the inserted Plan Journal array entry. Restored the comma; the migration source remains a remote branch reference, not a master file. All required checks must rerun on the new exact head.

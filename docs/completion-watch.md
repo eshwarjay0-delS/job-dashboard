@@ -1,3 +1,8 @@
+## 29 November 2026 16:14 UTC — Run45 syntax correction
+
+- Corrected the missing trailing array comma after the Run45 Plan Journal entry. The exact-head schema run `46282824267` failed with `Expected ',', got '{'` at line 19; this was a documentation syntax error introduced during the previous source-locator correction.
+- The source locator correction remains: the lease migration is referenced as an origin branch path and is not copied into master. No migration or product behavior changed. Re-run exact-head CI and Plan/REA after this fix.
+
 ## 29 November 2026 16:12 UTC — Run45 schema failure corrected
 
 - PR #659 exact initial head `4e49904d814cbef75d55dbf054fd0481a943a112` had Kompas baseline SUCCESS, but Plan/REA schema run `46282623451` failed because an existing REA session referenced the crawler lease migration path that is not on master (only PR #657). This was not a production migration issue.
