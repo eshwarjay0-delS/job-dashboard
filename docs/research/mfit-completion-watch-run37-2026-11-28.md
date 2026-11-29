@@ -38,3 +38,10 @@ Remote GitHub source/status review, Vercel deployment/alias metadata, and a scop
 ## Continue
 
 Continue: finish the protected-preview/review gates for #653's no-baseline refinement safety, and #649's preview plus controlled service-only lease migration. Exact blocker for the preview is private `KOMPAS_VERCEL_API_TOKEN`; the local execution wall is GitHub DNS failure/no checkout/dependencies/Next docs. Keep both PRs DRAFT, do not deploy/crawl, and keep #411's missing incident artifacts and approval boundary explicit.
+
+## Supplemental source review
+
+
+- **Gmail/mobile PR #387 source comparison:** exact head `caf1515af0841d54350275b0905862dfc05c0ff7` is DRAFT/non-mergeable; its full CI and Kompas baseline pass, but no Plan/REA check is shown. Current master already matches its `digest.tsx`, mail page, dashboard-shell CSS, and dashboard-shell regression. Current master’s `mail-digest.ts` and account-isolation test are newer than the PR branch. The remaining `sidebar-nav.tsx` branch diff removes the current-master `resetGmailDataForAccountSwitch`/`refreshGmailDataForCurrentAccount` guard, so a wholesale restack would regress #646. Do not merge/restack #387 as-is. The UI code is present on master; OAuth, two-inbox collision, selected-From, reconnect and real-phone acceptance remain open.
+- **Crawler lease fencing finding:** #649’s fixed 15-minute lease is retained after a quarantined worker, but has no renewal or storage-write fencing. A non-cooperative operation that outlives the TTL may remain alive after another instance acquires the lease; tests do not prove an old-token write is rejected after expiry/reacquisition. Review comment [7250074766](https://github.com/eshwarjay0-delS/job-dashboard/pull/649#issuecomment-7250074766) records this. Add a durable fencing epoch/server-side write guard or narrow the guarantee; keep DRAFT.
+- **Run37 documentation head:** PR #650 head `0b772a05a6c0c179b7f16b2dfddeae21d2896dc8` has regression, schema and Kompas baseline SUCCESS; full CI is still IN_PROGRESS at Type-check. This update is documentation-only; no merge or release.
