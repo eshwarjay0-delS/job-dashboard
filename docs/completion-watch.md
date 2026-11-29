@@ -1446,3 +1446,15 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - A public read-only GET `/api/crawl/jobs?limit=3` was attempted through the web retrieval interface but returned inaccessible; public API smoke remains unverified.
 
 **Next:** Continue #411 safe restack in a compliant checkout. If blocked, continue #649 cross-instance lease/fencing review and tests. Do not merge/deploy #649 or run a crawl while the process-local-only lock is unresolved. #647 remains owner-held until 29 Nov CT; coordinate with the separate voice task.
+
+
+## 29 November 2026 13:50 UTC — Run44 exact status
+
+- **Production/master:** READY deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, canonical alias `job-dashboard-fawn.vercel.app`, runtime SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Master `d790f19c941bca495d164018eb578b07ea941c03` is docs-only ahead; no runtime deploy.
+- **#658 parser:** exact head `e954066003faa791d603adaec5ba8b751e376f55`, four remote gates SUCCESS; source review comment added. Preview `dpl_8TWc36ZWPEXBPHRuTy9UUTijb5hf` CANCELED by ignored-build-step. No bypass, merge, real WhatsApp/DOCX acceptance. PR body claims 22 Nov approval; direct wording was not recovered by scoped context search.
+- **#657 crawler fencing:** exact head `a7882f16864b91df207cbbe2bb6ba4a416acb06d`, six gates SUCCESS, including disposable PostgreSQL fencing/privilege/race tests. Review comment added. Independent approval, protected preview, explicit isolated Supabase cost and rollback evidence still missing. No production migration or crawl; #636 follows #657.
+- **Gmail #429 Retry-After:** source verified in live SHA; client parses numeric and HTTP-date, keeps the server delay, and holds waits longer than 24h. CI runs helper, overview and isolation tests. Issue remains open for stale snapshot/two-inbox/mobile acceptance.
+- **17 Oct 17:28 WhatsApp:** iZap still has no number and is disconnected. Original source/output DOCX, R2 object/version, webhook/Meta ID and signed receipt missing; no send/replay. #653 lacks recovered direct approval.
+- **#655 documentation:** two missing separators fixed. Plan/REA and Kompas baseline passed; exact full CI/confirmed-skill still need terminal status after latest Run44 docs. Research note: `docs/research/mfit-completion-watch-run44-2026-11-29.md`. No local tests/build because no compliant checkout/dependencies and container DNS failure.
+
+**Continue:** verify #655 exact latest-head CI. Keep #658/#657 unmerged until task-specific gates are satisfied; recover the 17 Oct artifacts or reconnect WhatsApp before any new delivery acceptance. No email/WhatsApp, OAuth/model, crawl, DB/R2 mutation or device interaction.
