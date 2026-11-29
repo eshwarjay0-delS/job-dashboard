@@ -1504,3 +1504,8 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - **Environment:** no local checkout, dependencies or installed Next.js docs. No local test/build, protected preview, authenticated inbox/device acceptance or runtime action.
 
 **Next:** continue the approved #417 score-only Gemini feedback restack once a compliant checkout and authorized resume/JD/confirmation/export bundle are available. Preserve all release gates above.
+
+
+## Run48 schema correction and CI status
+
+The first #661 head failed Plan/REA schema because the Run48 entries were inserted into the array type brackets. Both were corrected inside the actual initializers. Head `229a6c72a44ded3dd556d043b5496f9b4883557b` passed schema, regression, manual-only, freshness and Kompas baseline; full CI `46297010867` was still running. This is prior-head evidence; the Plan/REA evidence update requires a fresh exact-head run. #417 shared code/workflow files (`tailor.ts`, `claude.ts`, `package.json`, `ci.yml`) have changed since its base; safe remote-only restack is not available without a compliant local checkout.
