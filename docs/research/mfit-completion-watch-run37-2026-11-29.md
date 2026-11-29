@@ -18,7 +18,7 @@ Run37 added:
 - `supabase/migrations/20261128194000_mfit_crawl_run_lease.sql`: service-role-only upsert/retire RPCs lock the lease row with `FOR UPDATE`, validate the current token and expiry, and perform the job mutation inside the same transaction. This serializes a valid write against lease reacquisition and rejects expired/replaced tokens.
 - `scripts/tests/crawl-runner-abort.test.mjs`: source-contract checks for lease-row lock/token/expiry/privilege, runner token propagation and direct-write absence, plus a mocked stale-fence error path. These are **not PostgreSQL integration tests**.
 
-Exact branch head: `e43f6c95b47c09ec86a6d7ba0b2e7b4d602405c9` (PR #649).
+Code/test commit: `e43f6c95b47c09ec86a6d7ba0b2e7b4d602405c9`. PR #649 also contains the Run37 documentation commits; see the PR for its current exact head.
 
 ### Remote verification
 
