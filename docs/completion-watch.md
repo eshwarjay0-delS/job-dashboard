@@ -1,3 +1,19 @@
+## 29 November 2026 05:22 UTC — Run37 lease-fenced crawler writes and exact backlog refresh
+
+**Continue:** The approved contract-crawler reliability slice is now source-updated on PR #649 with server-side write fencing; full CI is still pending.
+
+- Current PR #649 head `e43f6c95b47c09ec86a6d7ba0b2e7b4d602405c9`, DRAFT/mergeable, based on master. The runner passes its UUID to service-only upsert/retirement RPCs. Each RPC locks the global lease row, validates token and expiry, and performs the mutation in the same transaction; direct job-table writes are removed.
+- Exact-head regression check `141239089792` SUCCESS, including token propagation, abort-signal, no-direct-write, migration source-contract and mocked stale-token rejection tests. These are **not** PostgreSQL concurrency integration tests.
+- Crawler-freshness, manual-only, schema, Kompas baseline and confirmed-skill gates SUCCESS. Full CI run `46228591979` remains IN_PROGRESS (lint/typecheck succeeded; replay was running when checked). No local test/build: container GitHub DNS resolution fails, though remote GitHub and Actions are available.
+- Production alias remains READY deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, runtime SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; master `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7` is documentation-only ahead. PR #649 is not deployed; lease migration is unapplied; no protected preview or live crawl.
+- Read-only SQL still reports 14,566 total crawler rows, 12,407 active, 8,850 active contract, zero contract rows fresh within 14 days; latest run 10 Nov 2026 found/upserted 6,818 with one Inspyr abort.
+- #648 remains a stale, non-mergeable predecessor. Do not merge it.
+- #411 WhatsApp uploaded-DOCX timeout fallback remains unapproved; incident #201 is unverified with original DOCX/R2/Meta delivery evidence missing. #466 confirmed-skill resume/JD PR and #435 Gmail/mobile PR are DRAFT/non-mergeable stale branches; their protected-preview and real acceptance gaps remain. Poke worker/scheduler/notifications/sending are OFF.
+- Kompas S10 #647 has seven green gates but the owner gate is 29 Nov **Chicago time**; it is not open yet on 28 Nov CT. No merge/deploy. Actual 50-pair/human grading and native Windows/WhatsApp/mobile acceptance remain.
+- Coordination check: MFit Safe Merge Gate and Kompas Continuous Voice Delivery are disabled; no separate Bible-Keeper automation was found.
+
+**Next:** verify terminal full CI on the exact head; then independent review, protected preview, PostgreSQL fencing integration, controlled service-only migration/rollback and a separately authorized manual crawl. Do not claim the crawler is fresh or shipped.
+
 ## 29 November 2026 00:08 UTC — confirmed-skill alignment source and production audit
 
 **Continue:** Resume/JD factual alignment is implemented in source and deployed; real output acceptance is still open.
