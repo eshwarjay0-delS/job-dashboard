@@ -221,3 +221,8 @@ The implementation remains unmerged and not production. No local source executio
 The bounded clearance-safe scan and match-any contract search from the 6f3cdcb backlog commit are in production SHA 593dff. The server-side location/remote filter remains separate: PR #617 exact head d3b4d899 has six SUCCESS gates (full CI, Plan/REA, Kompas baseline, crawler freshness, manual-only and confirmed-skill), but GitHub reports the branch stale/nonmergeable against current master. No protected preview or public API smoke exists. The canonical checkout, dependencies and installed Next.js 16.3.8 route guide are unavailable, so a safe restack and local validation cannot be performed in this run.
 
 Contract crawling remains manual/on-demand only. No daily cron, no Robert Half automation, no portal request, no production row mutation and no application submission occurred. The 60-second route versus runner-budget issue remains separate and unresolved.
+
+
+## 29 November 2026 — Run40 crawler status
+
+Approved manual crawler reliability PR #649 is exact head 1f17924d86871576d3ebde5169aabbac430f48bb with six remote gates SUCCESS. It remains DRAFT/unreleased because protected preview and isolated PostgreSQL lease/fencing integration plus rollback are missing; the production migration/table are absent, and isolated Supabase branch creation requires cost confirmation. No crawl or portal request. Run39 production data showed zero active contract rows fresh in 14 days and latest job seen 10 Nov 2026; no refresh was run. #651 location/remote filter semantics remain unapproved.

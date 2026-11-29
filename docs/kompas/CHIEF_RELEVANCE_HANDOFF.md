@@ -92,3 +92,8 @@ Actual Windows Live Captions listen-through, complete-tail preservation and nati
 PR #618 merged as 35c1400e7ee00ce06b82c942539ddea7b2d3a5a2. Its added level-personality modules and deterministic offline evaluation are source changes only; the modules are not wired into the canonical answer route and no model key/live eval was available. Production alias remains READY at 593dff29044a4ec57284d7829ab951c2d499f193, one commit behind #618 merge. No new production release was made.
 
 PR #619 belongs to the separate voice/capture work: current head d1d317ba398d6428eeb18a8c6936f7349a56dc5b; full CI 46091751541 remains IN_PROGRESS, Kompas baseline 46091751531 and Windows capture 46091751587 SUCCESS. No parallel edits were made. The real 50-pair same-question benchmark, independent human scoring and native Windows/phone/WhatsApp acceptance remain open.
+
+
+## 29 November 2026 — Run40
+
+PR #647 S10 has six remote gates SUCCESS but is nonmergeable and owner-held. Its 29 Nov Central Time hold-expiry date alone is not a ship/first-deploy authorization; no explicit release instruction was recovered in this run. Actual 50 same-question Kompas/ChatGPT answers, independent human scoring and native Windows/phone/WhatsApp acceptance remain open. PR #650's documentation merge d790f19 is not live in the admin UI because Vercel deployment dpl_Gi7i1TAE9WD31fTLac9gYNV4feLL was canceled; canonical production remains runtime SHA 3400742. Kompas Continuous Voice Delivery is disabled; no duplicate voice/caption work.
