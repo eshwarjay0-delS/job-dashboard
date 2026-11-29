@@ -188,3 +188,8 @@ PR #653 is DRAFT. At the last check, full CI 46214577299 and WhatsApp recovery 4
 
 
 Durable refinement recovery (exact edit request/source snapshot, idempotency, retry and signed Meta reconciliation) remains unimplemented under issue #201. The 17 Oct 17:28 Chicago incident is still unverified: exact input/output DOCX, per-run R2 version, webhook correlation, Meta outbound ID and signed delivery/read receipt are missing. No historical replay or resend.
+
+
+## 29 November 2026 — Run 32 PR #653 CI contract correction
+
+PR #653's approved swipe-refinement safety change makes provider failure, incomplete output, missing source/output and identity/contact/date mismatch text-only; it must never resend the baseline or send partial/unsafe output. Full CI 46214768674 failed on a separate stale test in `scripts/tests/resume-guards.test.mjs` that expected the old baseline-send behavior. Test-only correction a8eff1ae651e7380e3a1681ee7b0aeae4567df0b now expects the refusal and forbids baseline-send calls. New exact-head workflows are pending. This is not deployed, and no real WhatsApp send/replay was performed.
