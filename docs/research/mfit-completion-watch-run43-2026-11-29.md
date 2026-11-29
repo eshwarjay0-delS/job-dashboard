@@ -40,3 +40,10 @@ Follow up on the empty-result crawler review and resolve it only with a healthy-
 ## Late reconciliation (15:03 UTC)
 
 Master advanced to `0d1ca129f2b471406dcaa1e9996cc6db49998e3f` from Run43 docs updates. Production alias remains READY at `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. PR #658 and #657 now both report `mergeable=false` / `mergeable_state=dirty` against their old base `d790f19c941bca495d164018eb578b07ea941c03`; overlapping docs were updated on master. Safely restacking code-only changes and rerunning exact-head CI requires a compliant checkout/dependencies/Next.js 16.3.8 docs, unavailable here. Do not merge or force-rebase.
+
+
+## 29 November 2026 15:06 UTC — Run43 Gmail PR #474 account-isolation regression review
+
+- PR #474 head `56ba9341479854e3e3b8f59dc99814226721209b`, base `2da44026c0ab58ab2966b9371992efaf93427de4`, remains DRAFT, stale and `mergeable_state=dirty`. Its three remote checks (lint/typecheck/build, schema, Kompas baseline) pass, but these do not clear the source regression or the stale base.
+- The branch's `src/app/dashboard/sidebar-nav.tsx` contains neither `resetGmailDataForAccountSwitch` nor `refreshGmailDataForCurrentAccount`; current master has both guard calls around the account switch (line 320). This would reintroduce the cross-account stale-snapshot race closed by #623. Comment-only review `6103446162` was posted; do not merge #474 as-is. A clean restack must preserve #646/#623 guard behavior and account/thread/selected-From isolation.
+- No Gmail OAuth, inbox read, send, reconnect or phone acceptance. Poke worker/scheduler/notifications/sending remain OFF.
