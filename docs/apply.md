@@ -221,3 +221,16 @@ The implementation remains unmerged and not production. No local source executio
 The bounded clearance-safe scan and match-any contract search from the 6f3cdcb backlog commit are in production SHA 593dff. The server-side location/remote filter remains separate: PR #617 exact head d3b4d899 has six SUCCESS gates (full CI, Plan/REA, Kompas baseline, crawler freshness, manual-only and confirmed-skill), but GitHub reports the branch stale/nonmergeable against current master. No protected preview or public API smoke exists. The canonical checkout, dependencies and installed Next.js 16.3.8 route guide are unavailable, so a safe restack and local validation cannot be performed in this run.
 
 Contract crawling remains manual/on-demand only. No daily cron, no Robert Half automation, no portal request, no production row mutation and no application submission occurred. The 60-second route versus runner-budget issue remains separate and unresolved.
+
+
+## 29 November 2026 — Run43 crawler gate
+
+Approved location/remote filtering PR #636 is exact-head green on four remote gates but remains DRAFT and overlaps the crawler jobs route. Approved lease/fencing PR #657 exact head `a7882f1` has all six gates green, including the disposable PostgreSQL integration and five acquisition races. It remains unmerged pending independent review, protected preview, isolated-branch cost confirmation and rollback evidence. No production migration, portal request or crawl occurred. Sequence #636 after #657; local checkout/build/tests are unavailable in this environment. See `docs/research/mfit-completion-watch-run43-2026-11-29.md`.
+
+
+## 29 November 2026 — Run44 resume/JD and crawler evidence
+
+The two-line JD + named-resume parser PR #658 is source-reviewed on exact head `e954066003faa791d603adaec5ba8b751e376f55`; full CI and focused gates are green. Preview was canceled by Vercel's ignored-build-step policy, so no merge/live WhatsApp intake or DOCX acceptance. No direct original approval wording was recovered from scoped prior context.
+
+
+The confirmed-skill source #616 is not a live 95–100% factual match. No authorized resume/JD/explicit-confirmation bundle or exported DOCX acceptance was performed. PR #657 crawler fencing is exact-head green with disposable PostgreSQL integration, but independent review, protected preview, isolated branch cost and rollback remain. No production migration or crawl.

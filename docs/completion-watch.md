@@ -1,3 +1,48 @@
+## 29 November 2026 11:58 UTC — Run43 exact-head verification and blockers
+
+**Continue:** finish the protected-preview/review gate for #658; keep #657 unmerged while its independent review, protected preview, isolated-branch cost confirmation, and rollback evidence are missing.
+
+- Production: master is `d790f19c941bca495d164018eb578b07ea941c03`; canonical `job-dashboard-fawn.vercel.app` remains READY at `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, runtime SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. The 10-commit gap is documentation-only; no runtime deployment is warranted.
+- Approved parser PR [#658](https://github.com/eshwarjay0-delS/job-dashboard/pull/658) exact branch head `e954066003faa791d603adaec5ba8b751e376f55`: full CI, Kompas baseline, Plan/REA and confirmed-skill gates SUCCESS (46256390060, 46256390019, 46256390020, 46256390103). Source review found no parser issue. PR body records direct approval from 22 Nov; scoped personal-context retrieval did not independently recover the original wording. No protected preview, independent review or real WhatsApp acceptance; do not merge/deploy.
+- Approved crawler lease-fencing PR [#657](https://github.com/eshwarjay0-delS/job-dashboard/pull/657) exact head `a7882f16864b91df207cbbe2bb6ba4a416acb06d`: six gates SUCCESS; full CI 46249343996 includes the real disposable PostgreSQL job, which passed its migration, fencing, and five concurrent lease races. The current SQL test already checks anon/authenticated EXECUTE for release/retire and direct SELECT/INSERT/UPDATE/DELETE denial for service_role/anon/authenticated. No independent review, protected preview, isolated Supabase cost confirmation, rollback evidence, production migration or crawl.
+- Approved location/remote-filter PR #636 exact head `aa1f51e29b385410aef3799e498c76483317fc14` has four gates SUCCESS but remains DRAFT; it overlaps the crawler jobs route. Sequence it after #657; no parallel route edits.
+- 17 Oct 17:28 WhatsApp incident: iZap business status at 11:57 UTC is disconnected, no number, inbound webhook, history backfill or outbound send. Targeted Library searches and Gmail date searches returned no incident artifacts/threads. The narrow Supabase metadata query failed syntactically; it produced no new incident evidence. Missing source/output DOCX, R2 object/version, webhook correlation, Meta outbound ID and signed receipt. No send/replay.
+- Resume/JD: confirmed-skill #616 is merged/live; no authorized resume/JD/explicit-confirmation bundle or exported DOCX acceptance. #466 is stale/diverged. Gmail: #646 guard live; #474 is stale/diverged; four-account maximum, per-inbox/thread/selected-From isolation; no two-inbox/mobile acceptance and proactive worker/scheduler/notifications/sending remain disabled. Kompas #647 remains owner-held; real 50-pair/human/native-device acceptance remains open.
+- Local checkout and execution are unavailable: GitHub DNS failed from the container. Remote GitHub Actions evidence is available, but no local test/build, device, OAuth, crawl, production DB/R2 mutation or external send was performed.
+
+Research note: `docs/research/mfit-completion-watch-run43-2026-11-29.md`.
+## 29 November 2026 09:39 UTC — Run41 exact-head crawler CI and backlog reconciliation
+
+**Continue:** the approved manual crawler lease-fencing restack #657. The exact latest head is now fully green; release is still gated.
+
+- **Production:** canonical `job-dashboard-fawn.vercel.app` independently maps to READY deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Master `d790f19c941bca495d164018eb578b07ea941c03` is 10 documentation commits ahead, not a runtime release.
+- **#657 crawler fencing:** branch latest commit `3489f7029c7971bdba17a380cb853611934e82ac`. Five focused gates SUCCESS: Plan/REA `46248350304`, manual-only `46248350323`, Kompas baseline `46248350282`, freshness `46248350278`, confirmed-skill `46248350277`. Full CI `46248350283` SUCCESS, including lint/typecheck/build/bundle-size. Its disposable PostgreSQL integration SUCCESS on exact head: base schema and lease migration, SQL token/expiry assertions, and five simultaneous acquisition races with one winner each. The earlier type-check error on `76f1d204` was corrected to valid REA `Blocked` state in `0956501d`; line-break correction is `3489f702`.
+- **Not released:** #657 remains unmerged. Independent review, protected Vercel preview, explicit cost confirmation for any isolated Supabase branch, rollback evidence and manual-crawl authorization remain required. Review comment `6102302800` asks for direct lease-table write and anon/auth release/retire RPC privilege assertions; migration revokes all direct lease-table privileges, but tests should guard this.
+- **Location/remote filter:** approved #636 head `d3b4d899249e0b4cca282dedecf05f0fe8b354c2` is 12 ahead/55 behind and has no exact-head workflow status. It overlaps #657's `src/app/api/crawl/jobs/route.ts`; sequence it after #657, not as parallel route edits.
+- **WhatsApp 17 Oct 17:28 Chicago incident:** iZap lists one business with no linked number; read-only status at 09:38 UTC says disconnected. Searches for `resume`, `DOCX`, and `failed` on 17 Oct in America/Chicago returned 0; Library and scoped prior-context searches found no exact source/output DOCX or conversation. This is limited search evidence, not proof records never existed. Do not replay/send. Needed: original source/output DOCX, R2 object/version, webhook/run correlation, outbound Meta ID and signed delivered/read receipt; reconnect the intended Meta number only with owner consent.
+- **Resume:** current master has the approved confirmed-skill role mapping, negative/question/uncertain confirmation checks and non-candidate attribution safeguards with synthetic tests. No actual owner resume/JD/confirmed statements or DOCX acceptance. PR #466 is stale/diverged (41 ahead/121 behind); do not merge wholesale.
+- **Gmail/mobile:** core account-scoped digest and four-account cap are on master; #646 account-switch guard remains. PR #474 is stale/diverged (18 ahead/117 behind), with its digest/page/CSS already matching master but missing the newer guard. Preserve isolation; no OAuth/two-inbox/narrow-phone acceptance; worker/scheduler/notifications/sending remain disabled.
+- **Kompas:** #647 remains owner-held. Real 50-pair/human grading and native Windows/mobile/WhatsApp acceptance remain pending. No duplicate voice task was started.
+- **Execution:** no local checkout, PostgreSQL client/server, Docker or GitHub DNS; remote source and Actions evidence were used. No DB migration, crawl, portal request, production deployment, email/WhatsApp send, model call, R2 write or device interaction occurred.
+
+**Next:** obtain independent review and owner cost/preview/rollback gates for #657; keep it unmerged. After sequencing #657, restack approved #636 and run its exact-head checks. Recover incident artifacts before replay. Keep unapproved #411/#633/#645/#653/#651 and owner-held #647 gated. Do not claim completion or a live 98% resume match.
+
+## 29 November 2026 07:52 UTC — Run40 source review and exact gate refresh
+
+**Continue:** source-review the approved manual crawler reliability PR #649; do not merge or run the crawler until the database integration and protected-preview gates are complete.
+
+- Current master documentation commit: d790f19c941bca495d164018eb578b07ea941c03. Production is READY at dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky / SHA 3400742ba97d2cbc68e2df3e1795ce5c76d9a147; independent alias lookup agrees. Compare is 10 commits ahead/0 behind, docs-only. No runtime deploy.
+- #649 head 1f17924d86871576d3ebde5169aabbac430f48bb remains DRAFT. All six exact-head gates are confirmed SUCCESS: CI 46229051210; freshness 46229051265; manual-only 46229051264; Plan/REA 46229051199; Kompas baseline 46229051247; confirmed-skill 46229051190.
+- Current source review confirms admin POST maxDuration 300, fail-closed run-row creation/finalization, global service-only lease, abort propagation and bounded quarantine. Upsert/retirement RPCs lock the lease row and validate token+expiry in the same transaction. RLS, revokes, empty search_path and service_role-only EXECUTE are present. This closes the previous stale-worker write gap at source level.
+- The test suite remains mocked/static; no real PostgreSQL concurrency test was executed. Supabase production migration inventory lacks 20261128194000_mfit_crawl_run_lease; development branches are empty. No cost was incurred, no branch created, no migration applied. Exact PR-head Vercel preview lookup returned zero.
+- Source-review comment 7252792766 records the fence review and explicitly is not an approval. Last-known crawler freshness from Run39 is not refreshed here; no crawl or portal request.
+- Other priorities remain blocked as in Run39: disconnected WhatsApp and missing 17 Oct artifacts/receipt; no authorized resume/JD/confirmed-experience bundle or DOCX acceptance; Gmail #474 stale and no OAuth/two-inbox/mobile acceptance; Kompas #647 held by separate ship instruction, real 50-pair/human and native-device acceptance missing. No real messages, model runs, DB/R2 writes or device tests.
+- Local checkout/dependencies/Next.js docs and local code execution remain unavailable; GitHub remote source/Actions were accessible. MFit Completion Watch is enabled hourly; Safe Merge Gate and Kompas Continuous Voice Delivery are disabled; no separate Bible-Keeper was found.
+
+**Next:** add a disposable PostgreSQL CI integration (no Supabase branch cost) to test concurrent lease acquisition, stale token A rejection after token B reacquires, token B writes, and role boundaries; then require protected preview, rollback/review and production READY+alias. Keep #649 DRAFT, no migration/crawl.
+
+---
+
 ## 29 November 2026 07:10 UTC — Run39 exact-source and approval correction
 
 **Continue:** complete the approved manual crawler reliability slice in PR #649. Keep WhatsApp PR #653 proposed/unapproved because scoped prior-context retrieval did not recover direct owner wording; do not treat green tests as approval.
@@ -1401,3 +1446,15 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - A public read-only GET `/api/crawl/jobs?limit=3` was attempted through the web retrieval interface but returned inaccessible; public API smoke remains unverified.
 
 **Next:** Continue #411 safe restack in a compliant checkout. If blocked, continue #649 cross-instance lease/fencing review and tests. Do not merge/deploy #649 or run a crawl while the process-local-only lock is unresolved. #647 remains owner-held until 29 Nov CT; coordinate with the separate voice task.
+
+
+## 29 November 2026 13:50 UTC — Run44 exact status
+
+- **Production/master:** READY deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, canonical alias `job-dashboard-fawn.vercel.app`, runtime SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Master `d790f19c941bca495d164018eb578b07ea941c03` is docs-only ahead; no runtime deploy.
+- **#658 parser:** exact head `e954066003faa791d603adaec5ba8b751e376f55`, four remote gates SUCCESS; source review comment added. Preview `dpl_8TWc36ZWPEXBPHRuTy9UUTijb5hf` CANCELED by ignored-build-step. No bypass, merge, real WhatsApp/DOCX acceptance. PR body claims 22 Nov approval; direct wording was not recovered by scoped context search.
+- **#657 crawler fencing:** exact head `a7882f16864b91df207cbbe2bb6ba4a416acb06d`, six gates SUCCESS, including disposable PostgreSQL fencing/privilege/race tests. Review comment added. Independent approval, protected preview, explicit isolated Supabase cost and rollback evidence still missing. No production migration or crawl; #636 follows #657.
+- **Gmail #429 Retry-After:** source verified in live SHA; client parses numeric and HTTP-date, keeps the server delay, and holds waits longer than 24h. CI runs helper, overview and isolation tests. Issue remains open for stale snapshot/two-inbox/mobile acceptance.
+- **17 Oct 17:28 WhatsApp:** iZap still has no number and is disconnected. Original source/output DOCX, R2 object/version, webhook/Meta ID and signed receipt missing; no send/replay. #653 lacks recovered direct approval.
+- **#655 documentation:** two missing separators fixed. Plan/REA and Kompas baseline passed; exact full CI/confirmed-skill still need terminal status after latest Run44 docs. Research note: `docs/research/mfit-completion-watch-run44-2026-11-29.md`. No local tests/build because no compliant checkout/dependencies and container DNS failure.
+
+**Continue:** verify #655 exact latest-head CI. Keep #658/#657 unmerged until task-specific gates are satisfied; recover the 17 Oct artifacts or reconnect WhatsApp before any new delivery acceptance. No email/WhatsApp, OAuth/model, crawl, DB/R2 mutation or device interaction.
