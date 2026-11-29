@@ -1511,3 +1511,17 @@ Scoped prior-context retrieval did **not** recover direct owner approval for PR 
 - **Execution wall:** no compliant checkout, dependencies or installed Next.js docs; `git ls-remote` cannot resolve github.com. Prior Vercel sandbox restore returned 402; no new billable sandbox was created. No local tests/build, code change, deployment, model/OAuth, crawl, R2/DB write, outbound message or device acceptance.
 
 **Continue:** source-only review/restack planning for #626 is available remotely, but the actual safe restack and code validation require a compliant checkout. Keep it Draft until current-master reconciliation, exact-head CI, independent review and protected preview. #417 needs the checkout plus authorized sources/credential/final DOCX. The 17 Oct incident needs the connected Meta number and exact source/output/provider artifacts before any replay. No blanket backlog completion claim.
+
+
+## 29 November 2026 20:47 UTC — Run50 source reconciliation and continuation
+
+- **Run49 merged:** documentation PR #663 merged as `64ebc4c42f55683e471645bb78cb50325b43ffec`; no runtime behavior. Production alias remains READY at `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; master is documentation-only ahead of runtime. No new deployment.
+- **Gmail:** #626 guard and test are already identical to current master; closed duplicate PR with branch preserved. #435 core digest/page/CSS are already identical to master. The stale branch's sidebar drops current account-switch reset/refresh calls; its mail-digest file lacks the current four-account cap. Do not merge. Poke remains off; no OAuth, inbox read, or two-inbox/mobile acceptance.
+- **Resume:** #417 current head `3ef8e54cc5e799cb7fbcc60c6a4c2e9b0963255d` is Draft, based on #414; schema/regression/score-only checks pass, but full CI and Kompas baseline are absent. Score-only final-DOCX feedback is approved; automatic correction/re-export/recheck is not. No authorized source resume/JD/confirmed-experience bundle, Gemini credential or final DOCX.
+- **WhatsApp 17 Oct 17:28 Chicago:** iZap remains disconnected with zero linked numbers; the 17 Oct `resume` search returned zero. Exact source/output DOCX, R2 object/version, webhook correlation, Meta outbound ID and signed receipt are not recovered. No replay/send. #411 is Draft/dirty; no exact-head checks returned.
+- **Crawler:** #617 filters remain proposed/unapproved/manual-only. #657 is Draft/dirty; migration, independent review, protected preview, isolated cost, rollback and healthy-empty semantics remain blockers. No crawl or portal request.
+- **Kompas:** #647 S10 is owner-held/nonmergeable. 50 real paired answers, independent human scoring and native Windows/web/WhatsApp/mobile acceptance remain open; no duplicate voice task.
+- **Execution:** local clone failed with `Could not resolve host: github.com`; no local code/test/build or device action. Remote GitHub source comparison is available.
+
+
+**Continue:** review only the remaining approved Gmail/Poke differences from #435 and restack safely if the checkout is restored. The approved resume slice #417 is next but blocked by stale base plus missing source bundle, Gemini key and final DOCX. WhatsApp incident recovery requires the correct Meta number and original correlated artifacts. No crawler promotion or Kompas S10 ship.
