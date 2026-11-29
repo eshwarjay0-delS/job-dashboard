@@ -244,3 +244,10 @@ PR #577's account-scoped interview-board anchors remain a separate open draft; i
 ## 29 November 2026 — Run43 Poke multi-account/mobile acceptance status
 
 The #646 account-switch snapshot guard remains live. The last recorded production sync was three accounts/three rows with last activity on 10 Nov; this run did not re-read OAuth or mailboxes. Poke-inspired two-inbox collision, selected-From, reconnect and narrow-phone acceptance remain open. Preserve the four-account limit and account/thread/From isolation. Proactive workers, scheduler, notifications and sending remain disabled. No OAuth, mailbox read, email draft/send or phone test was performed.
+
+
+## 29 November 2026 15:06 UTC — Run43 Gmail PR #474 account-isolation regression review
+
+- PR #474 head `56ba9341479854e3e3b8f59dc99814226721209b`, base `2da44026c0ab58ab2966b9371992efaf93427de4`, remains DRAFT, stale and `mergeable_state=dirty`. Its three remote checks (lint/typecheck/build, schema, Kompas baseline) pass, but these do not clear the source regression or the stale base.
+- The branch's `src/app/dashboard/sidebar-nav.tsx` contains neither `resetGmailDataForAccountSwitch` nor `refreshGmailDataForCurrentAccount`; current master has both guard calls around the account switch (line 320). This would reintroduce the cross-account stale-snapshot race closed by #623. Comment-only review `6103446162` was posted; do not merge #474 as-is. A clean restack must preserve #646/#623 guard behavior and account/thread/selected-From isolation.
+- No Gmail OAuth, inbox read, send, reconnect or phone acceptance. Poke worker/scheduler/notifications/sending remain OFF.
