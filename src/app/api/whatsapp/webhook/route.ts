@@ -1498,7 +1498,7 @@ async function refine(from: string, replyTo: string, request: string, userId: st
     return sendText(from, "Tell me what to change, e.g. _add more Terraform and AWS_ or _make the bullets shorter_.")
   }
   const keys = await keysFor("resume-change", () => tailorKeys(resolveKeys({}), { owner: isOwnerWhatsApp(from) }))
-  if (!hasAnyKey(keys)) return sendText(from, "No AI provider key is configured on the server.")
+  if (!hasAnyKey(keys)) return sendText(from, "AI rewriting is unavailable right now. No file was sent; your previous resume is unchanged.")
   if (!(await existsPath(gen.file))) return sendText(from, "That version is no longer on file. Send the JD and resume again.")
 
   await sendText(from, `Updating your resume: "${clip(request, 200)}"…`)
@@ -1514,12 +1514,6 @@ async function refine(from: string, replyTo: string, request: string, userId: st
   const asksHeadline = /\b(title|headline|header|tagline|designation)\b/i.test(request)
   const asksSummary = /\b(summary|profile|objective|about me|intro|introduction)\b/i.test(request)
 
-  const sendBaseline = async (why: string, baseline: Buffer, meta: Meta) => {
-    const name = await outputNameFor(baseline)
-    await deliver(from, baseline, name, closestResumeCaption(name, "the resume already chosen for this job", why), {
-      userId, jd: gen.jd, meta, changes: gen.changes || [], source: gen.source,
-    })
-  }
   let result: TailorResult
   try {
     result = await runTailor({
@@ -1541,14 +1535,10 @@ async function refine(from: string, replyTo: string, request: string, userId: st
       sections: { headline: asksHeadline, summary: asksSummary, skills: true, experience: true },
     })
   } catch (error) {
-    const baseline = await readPath(gen.file).catch(() => null)
-    const meta = await metaPromise
-    if (baseline) {
-      const timedOut = /timed out/i.test(String(error))
-      await sendBaseline(timedOut ? "The rewrite ran out of time just now." : "The rewrite stopped before it finished.", baseline, meta)
-      return
-    }
-    return sendText(from, "The rewrite stopped before it finished, and the resume already chosen for this job could not be opened. Send the job again.")
+    const timedOut = /timed out/i.test(String(error))
+    return sendText(from, timedOut
+      ? "The update timed out. No file was sent; your previous resume is unchanged."
+      : "The update could not be completed. No file was sent; your previous resume is unchanged.")
   }
 
   const lines = result.diff.length + (result.edits.extras || []).filter(e => (e.text || "").trim()).length
@@ -1556,34 +1546,23 @@ async function refine(from: string, replyTo: string, request: string, userId: st
     return sendText(from, `Nothing needed changing for "${clip(request, 200)}". Try naming the exact skill, section, or bullet.`)
   }
 
-  // A usable rewrite is sent even under 95% coverage. An incomplete rewrite is not:
-  // the file this reply started from goes out instead, labelled as unchanged.
+  // A usable rewrite is sent even under 95% coverage. A failed or incomplete
+  // refinement never re-sends the prior baseline; the version already in the chat stays unchanged.
   if (!whatsappRewriteUsable(result)) {
-    const baseline = await readPath(gen.file).catch(() => null)
-    const meta = await metaPromise
-    if (baseline) {
-      await sendBaseline(unfinishedRewriteWhy(result), baseline, meta)
-      return
-    }
-    return sendText(from, qualityStop(result))
+    return sendText(from, `${qualityStop(result)} No file was sent; your previous resume is unchanged.`)
   }
 
   const file = await blob.get(`tailored/${result.token}.docx`)
   const meta = await metaPromise
   const source = await readPath(gen.file)
   if (!file) {
-    if (source) {
-      await sendBaseline("The updated Word file could not be opened.", source, meta)
-      return
-    }
-    return sendText(from, "The update generated but the file could not be read back. Please try again.")
+    return sendText(from, "The updated Word file could not be opened. No file was sent; your previous resume is unchanged.")
   }
   if (!source) {
-    return sendText(from, "I could not verify the original resume for this update, so no file was sent.")
+    return sendText(from, "I could not verify the original resume for this update, so no file was sent. Your previous resume is unchanged.")
   }
   if (!(await sameResumeFacts(source, file))) {
-    await sendBaseline("The update failed identity/contact/date verification, so I sent your original resume instead.", source, meta)
-    return
+    return sendText(from, "The update failed name, contact or employment-date verification. No file was sent; your previous resume is unchanged.")
   }
   const changes = [...(gen.changes || []), request]
   const name = await outputNameFor(file)
