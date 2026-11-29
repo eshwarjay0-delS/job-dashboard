@@ -181,3 +181,10 @@ The 17 October 2026 17:28 Chicago incident remains unverified. The generated out
 The directly approved 22 Nov parser slice is restacked in PR #658 at exact head `e954066003faa791d603adaec5ba8b751e376f55`. The guarded split accepts a two-line message only when the first line matches the job-post signature and the final line is a bounded named-resume instruction; short chat and unsigned input remain intact. Exact-head full CI, regression, Plan/REA schema, Kompas baseline and confirmed-skill checks all passed. Source review found no issue in this narrow slice. The Vercel preview was **CANCELED** by the ignored-build-step policy; no independent review/approval is available, so it remains unmerged and not deployed. No real WhatsApp intake, model call, R2 write, DOCX export or send was performed.
 
 The 17 Oct 17:28 Chicago incident remains unrecovered: original source/output DOCX, R2 object/version, webhook correlation, Meta ID and signed delivery/read receipt are missing; iZap has no connected number. Do not replay. PR #653 swipe-refinement no-baseline behavior remains proposed/unapproved. Uploaded-DOCX timeout sending in #411 remains unapproved.
+
+
+## 29 November 2026 — Run45 current WhatsApp blocker
+
+The approved two-line JD + named-resume parser remains on PR #658 exact head `e954066003faa791d603adaec5ba8b751e376f55`, with full CI, regression, Plan/REA and baseline checks green. Its preview was canceled by the ignored-build-step policy; it is nonmergeable on an old base and has no independent review or live intake/DOCX acceptance. No bypass was attempted.
+
+The 17 Oct 17:28 Chicago incident is still unverified. This run's read-only iZap connection check reports no connected number, no inbound webhook/history sync, and no outbound send proven to reach Meta. The original/output DOCX, R2 object/version, webhook correlation, Meta ID and signed receipt are missing. No replay or send. Continue only after the intended number is connected and the original artifacts/receipt can be correlated; do not substitute an uploaded original or partial resume.
