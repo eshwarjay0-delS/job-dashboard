@@ -6,7 +6,7 @@ import { createServiceClient, serviceClientAvailable } from "@/lib/supabase/serv
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
-export const maxDuration = 60
+export const maxDuration = 300
 
 // GET /api/crawl/jobs — search the centralized crawl jobs table.
 // Contract-only is the default view (the product's identity); pass
@@ -82,8 +82,15 @@ export async function POST(req: NextRequest) {
   if (!serviceClientAvailable()) {
     return NextResponse.json({ error: "Service client not configured." }, { status: 500 })
   }
-  const { runCrawl } = await import("@/lib/crawl/runner")
+  const { runCrawl, CrawlAlreadyRunningError } = await import("@/lib/crawl/runner")
   const body = await req.json().catch(() => ({}))
-  const results = await runCrawl(Array.isArray(body.portals) ? body.portals : undefined)
-  return NextResponse.json({ ok: true, results })
+  try {
+    const results = await runCrawl(Array.isArray(body.portals) ? body.portals : undefined)
+    return NextResponse.json({ ok: true, results })
+  } catch (error) {
+    if (error instanceof CrawlAlreadyRunningError) {
+      return NextResponse.json({ ok: false, error: error.message }, { status: 409 })
+    }
+    throw error
+  }
 }

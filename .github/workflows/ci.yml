@@ -218,3 +218,72 @@ jobs:
           name: nextjs-build
           path: .next/
           retention-days: 1
+
+  crawler-lease-postgres:
+    name: PostgreSQL crawler lease fencing integration
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.head.ref, 'crawler')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: crawler_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d crawler_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: crawler_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply base crawler schema and lease migration to disposable PostgreSQL
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;'
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261017_crawl_jobs.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261128194000_mfit_crawl_run_lease.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/tests/crawl-lease-postgres.sql
+      - name: Race five pairs of lease acquisition requests
+        run: |
+          set -euo pipefail
+          for round in 1 2 3 4 5; do
+            token_a=$(printf '33333333-3333-3333-3333-%012d' "$round")
+            token_b=$(printf '44444444-4444-4444-4444-%012d' "$round")
+            out_a="/tmp/crawl-lease-a-$round"
+            out_b="/tmp/crawl-lease-b-$round"
+            psql -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT public.acquire_mfit_crawl_run_lease('$token_a');" > "$out_a" &
+            pid_a=$!
+            psql -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT public.acquire_mfit_crawl_run_lease('$token_b');" > "$out_b" &
+            pid_b=$!
+            wait "$pid_a"
+            wait "$pid_b"
+            a=$(grep -c '^t$' "$out_a" || true)
+            b=$(grep -c '^t$' "$out_b" || true)
+            if [[ "$a" == "1" && "$b" == "0" ]]; then
+              winner="$token_a"
+            elif [[ "$a" == "0" && "$b" == "1" ]]; then
+              winner="$token_b"
+            else
+              echo "Race $round did not produce exactly one lease winner"
+              cat "$out_a" "$out_b"
+              exit 1
+            fi
+            released=$(psql -qAt -v ON_ERROR_STOP=1 -c "SET ROLE service_role; SELECT public.release_mfit_crawl_run_lease('$winner');")
+            if [[ "$released" != "t" ]]; then
+              echo "Race $round winner could not release its lease"
+              exit 1
+            fi
+          done
+          echo "Five concurrent lease-acquisition races passed (one winner per pair)."
