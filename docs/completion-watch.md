@@ -1486,3 +1486,14 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - **Environment:** no local checkout, dependencies or installed Next.js docs. No local test/build, protected preview, authenticated inbox/device acceptance or runtime action.
 
 **Next:** continue the approved #417 score-only Gemini feedback restack once a compliant checkout and authorized resume/JD/confirmation/export bundle are available. Preserve all release gates above.
+## 29 November 2026 18:51 UTC — Run48 approval-provenance correction
+
+Scoped prior-context retrieval did **not** recover direct owner approval for PR #617's location/remote filters. The 28 Nov owner constraint says these filters remain proposed pending direct approval, manual/on-demand only, and no merge/deploy/crawl without approval. Earlier Run48 wording that called #617 approved is superseded. Draft code restack PR #661 was closed without merge; branch `fix/apply-crawler-location-remote-restack-run48-20261129` is preserved. #660 is closed as a duplicate. No code was promoted.
+
+- PR #659 merged as `8e9a4620e90fc3ccfde6fdd17ac816d92373d7fd` (documentation/Plan & Vision only); its production deployment was CANCELED by Vercel's ignored-build-step. Live runtime alias remains SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`.
+- #660 exact-head had six checks SUCCESS. Prior #661 head `b881c790905d41b9987113fb4b4eb897711110bf` passed schema, regression, manual-only, freshness and Kompas baseline; full CI was in progress. The later #661 head `b35d2d4018ec6fabad45b5fc1aa021452a5a569e` had no checks at last query. #661 was closed unmerged after approval provenance was corrected.
+- Resume #417 score-only final-DOCX review is directly approved, but four shared files diverged from its base and no compliant checkout/DNS, authorized bundle, Gemini credential or final DOCX is available; safe restack/live acceptance is blocked.
+- WhatsApp 17 Oct incident remains blocked by zero connected numbers and missing source/output DOCX, R2 object/version, webhook correlation, Meta outbound ID and signed receipt. iZap read-only confirms disconnected; no send/replay.
+- Gmail Poke remains OFF; #646 account guard live, 3 accounts/max4, null sync timestamps. Kompas #647 S10 owner-held; 50 real pairs/human/native acceptance open. No active voice delivery or Bible-Keeper automation.
+
+**Continue:** wait for direct approval before crawler-filter work. Next approved #417 source slice requires safe restack after a compliant local checkout and authorized source bundle/Gemini credential/final DOCX. No live model, crawl, send, replay, deployment or device test.
