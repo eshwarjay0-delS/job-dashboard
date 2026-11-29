@@ -1,3 +1,112 @@
+## 29 November 2026 07:10 UTC — Run39 exact-source and approval correction
+
+**Continue:** complete the approved manual crawler reliability slice in PR #649. Keep WhatsApp PR #653 proposed/unapproved because scoped prior-context retrieval did not recover direct owner wording; do not treat green tests as approval.
+
+- **Production:** master `50e6eba7b75ddf28a67cf87a6895795e7`; canonical alias `job-dashboard-fawn.vercel.app` independently maps to READY production deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Master is nine documentation commits ahead, not a runtime release.
+- **#649 crawler reliability:** exact head `1f17924d86871576d3ebde5169aabbac430f48bb`; all six gates SUCCESS (CI 46229051210, freshness 46229051265, manual-only 46229051264, Plan/REA 46229051199, Kompas baseline 46229051247, confirmed-skill 46229051190). Source has POST maxDuration 300, 15-minute service-only lease, transactional token/expiry-fenced upsert and retirement RPCs, abort propagation and bounded quarantine. It remains DRAFT; no protected preview and no PostgreSQL integration.
+- Production migration `20261128194000_mfit_crawl_run_lease` and lease table are absent. Supabase dev-branch creation requires cost confirmation; no cost was incurred or confirmed. No crawl or portal request.
+- Production crawler freshness is poor: 14,566 rows, 12,407 active, 8,803 active contract; zero active contract rows seen in 14 days. Latest job seen 10 Nov 11:01 UTC; latest run found/upserted 6,818 on 10 Nov.
+- **WhatsApp:** iZap business has no connected number and is disconnected; no live inbound/outbound. The 17 Oct 17:28 Chicago incident lacks exact source/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt. No replay/send. #411 timeout-original-send remains unapproved.
+- **#653 approval correction:** exact-head five checks are green, but the scoped prior-context search found no direct user-authored 6 Nov approval for the precise no-baseline swipe-refine rule; keep DRAFT/unapproved pending direct owner approval.
+- **Resume:** #616 source is live; no authorized resume/JD/confirmed-experience bundle or exported DOCX acceptance. No 95–100%/98% live match claim.
+- **Gmail/mobile:** #646 guard is live; 3 sync rows/3 accounts, latest 10 Nov 14:44 UTC, none in 7 days. #474 is 18 ahead/116 behind and diverged. Four-account cap remains; proactive worker/scheduler/notifications/sending stay disabled.
+- **Kompas:** #647 S10 date gate does not authorize ship; separate explicit owner ship/first-deploy instruction required. Real 50-pair/human and native device acceptance remain open.
+- **Execution limits:** no local checkout/dependencies/Next.js docs or local tests; GitHub DNS fails. No protected preview. No production DB mutation, model/OAuth, email/WhatsApp send, R2 write or device test.
+
+Research: `docs/research/mfit-completion-watch-run39-2026-11-29.md`.
+
+---
+
+## 29 November 2026 05:29 UTC — Run38 exact-head continuation
+
+**Continue:** review the approved swipe-refinement no-baseline slice (#653), then finish the manual crawler reliability gates (#649). Remote evidence is refreshed; the local checkout/preview walls remain.
+
+- **Master/production:** master `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`. Production deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky` is READY at `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; independent `job-dashboard-fawn.vercel.app` alias lookup agrees. Master is nine documentation commits ahead, not a runtime release.
+- **#653 approved WhatsApp safety:** exact head `857de9be9cf74e7fcb7afa1c572d74bb3ad3dafc`, all five gates SUCCESS (full CI 46217035156; WhatsApp recovery 46217035187; confirmed-skill 46217035115; Plan/REA 46217035128; Kompas baseline 46217035127). Failure branches are text-only; no baseline/partial resend. Exact-head preview lookup returned zero. Keep DRAFT; protected preview requires private `KOMPAS_VERCEL_API_TOKEN`. No merge, deployment, real send or replay.
+- **#649 approved crawler reliability:** exact head `1f17924d86871576d3ebde5169aabbac430f48bb`. Full CI 46229051210 is IN_PROGRESS; crawler freshness 46229051265, manual-only 46229051264, Plan/REA 46229051199, Kompas baseline 46229051247 and confirmed-skill 46229051190 SUCCESS. Current source includes 300-second POST route, 15-minute service-only lease, token/expiry-checked write RPCs, abort-aware fetch/storage and bounded drain/quarantine. Migration `20261128194000_mfit_crawl_run_lease.sql` is not applied; no protected preview. Tests are remote, including source-contract/mocked stale-token checks, not PostgreSQL concurrency integration. No crawl or DB mutation.
+- **#650 documentation PR:** before this run, head `d34c3e35e51d1af61c361ae8a100d10d94e92c57` had full CI, Plan/REA, baseline and confirmed-skill SUCCESS. This new evidence update changes its head; those results do not transfer.
+- **Incident/resume:** 17 Oct 17:28 Chicago WhatsApp failure remains unverified; source/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt are missing. No replay. #411's uploaded-original timeout send is not approved. #466 stale/nonmergeable; #616 confirmed-skill alignment is live but no real DOCX match acceptance.
+- **Gmail/mobile:** #646 account-switch guard is live; #474 stale/nonmergeable; #387's remaining diff removes that guard. Four accounts max, account/thread/selected-From isolation. OAuth/two-inbox/phone acceptance missing; Poke workers/scheduler/notifications/sending stay off.
+- **Apply/crawler filters:** #651 location/remote semantics are unapproved; #617 stale. Manual-only policy remains.
+- **Kompas:** #647 S10 remains held until 29 Nov Chicago time; seven green checks but nonmergeable, no deployment. S9 real-model verification requires authorized private token. #120/#168 remain open for 50 real paired answers, human grading and native device acceptance; #179 AI Answer failures, #192 UAC loop, #193 Chrome handoff, #147 refresh-token and #148 session convergence remain unverified. No authenticated native E2E.
+- **Execution wall:** no local checkout/dependencies/Next.js 16.3.8 docs; GitHub DNS fails in the runtime. Protected preview credential is unavailable. No local code test/build, deploy, crawl, model, OAuth, email/WhatsApp action, R2/DB mutation or device test.
+
+Research: `docs/research/mfit-completion-watch-run38-2026-11-29.md`.
+
+## 29 November 2026 03:21 UTC — Run37 exact-head continuation
+
+### Run37 Plan & Vision CI update — 29 Nov 2026 03:26 UTC
+
+- Documentation PR #650 final head `e3549d001cf076e026b7671266cb073e09aab878` is open, non-draft and mergeable. The four checks that passed on earlier head `0b772a05a6c0c179b7f16b2dfddeae21d2896dc8` are not transferable.
+- On `0b772`, regression, schema and Kompas baseline completed SUCCESS; full CI was still IN_PROGRESS at Type-check. No check-runs are currently visible for final head `e3549`; do not merge the documentation branch until exact-head checks complete. No protected preview is required for this documentation-only PR.
+
+## 29 November 2026 03:21 UTC — Run37 supplemental review (Gmail and lease fencing)
+
+- **Gmail/mobile PR #387 source comparison:** exact head `caf1515af0841d54350275b0905862dfc05c0ff7` is DRAFT/non-mergeable; its full CI and Kompas baseline pass, but no Plan/REA check is shown. Current master already matches its `digest.tsx`, mail page, dashboard-shell CSS, and dashboard-shell regression. Current master’s `mail-digest.ts` and account-isolation test are newer than the PR branch. The remaining `sidebar-nav.tsx` branch diff removes the current-master `resetGmailDataForAccountSwitch`/`refreshGmailDataForCurrentAccount` guard, so a wholesale restack would regress #646. Do not merge/restack #387 as-is. The UI code is present on master; OAuth, two-inbox collision, selected-From, reconnect and real-phone acceptance remain open.
+- **Crawler lease fencing finding:** #649’s fixed 15-minute lease is retained after a quarantined worker, but has no renewal or storage-write fencing. A non-cooperative operation that outlives the TTL may remain alive after another instance acquires the lease; tests do not prove an old-token write is rejected after expiry/reacquisition. Review comment [7250074766](https://github.com/eshwarjay0-delS/job-dashboard/pull/649#issuecomment-7250074766) records this. Add a durable fencing epoch/server-side write guard or narrow the guarantee; keep DRAFT.
+- **Run37 documentation head:** PR #650 head `0b772a05a6c0c179b7f16b2dfddeae21d2896dc8` has regression, schema and Kompas baseline SUCCESS; full CI is still IN_PROGRESS at Type-check. This update is documentation-only; no merge or release.
+
+## Scope and limitation
+
+Remote GitHub source/status review, Vercel deployment/alias metadata, and a scoped prior-context search. This is not an exhaustive conversation search. The sandbox cannot resolve `github.com` (`git ls-remote` failed DNS), so no compliant local checkout, local tests/build, or installed Next.js 16.3.8 docs were available. GitHub remote CI was inspected; no production write, deploy, crawl, portal request, model call, OAuth, email/WhatsApp send, R2/DB mutation, or device interaction occurred.
+
+## Production
+
+- Canonical master: `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`.
+- READY production deployment: `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, runtime SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`.
+- Independent alias `job-dashboard-fawn.vercel.app` resolves to that READY deployment. Master is nine documentation commits ahead; Vercel Git status was skipped by the ignored build step. No runtime deploy was attempted.
+
+## Highest-priority WhatsApp refinement safety — PR #653
+
+- Current head `857de9be9cf74e7fcb7afa1c572d74bb3ad3dafc`, DRAFT, mergeable, based on master `50e6eba7`.
+- Exact-head checks: full CI `46217035156`, WhatsApp recovery `46217035187`, confirmed-skill `46217035115`, Plan/REA `46217035128`, Kompas baseline `46217035127` — all SUCCESS.
+- Reviewed route diff: failed swipe-reply refinement now sends text only for missing provider, timeout/throw, incomplete/held output, missing DOCX/source, or name/contact/date verification failure. It does not send the old baseline or partial file. Successful rewrite remains gated by identity verification before delivery. The initial-JD offline fallback is separate.
+- The regression tests are source-contract checks; they are not a real webhook, DOCX, or Meta-delivery test. Protected preview is absent, so do not mark ready/merge/deploy.
+- Owner-approved boundary: preserve the previous delivered resume on failed refinement; no baseline/partial resend. This does not authorize automatic retry or replay.
+
+## Approved manual crawler reliability — PR #649
+
+- Current head `509b8f7756cdaecafa082560d21f2028293c75b1`, DRAFT, mergeable, based on master `50e6eba7`.
+- Exact-head full CI `46211256132`, regression `46211256185`, crawler freshness/classification `46211256201`, manual-only `46211256181`, Plan/REA `46211256177`, Kompas baseline `46211256191` — all SUCCESS.
+- Actual source at this head: admin POST route `maxDuration=300` (corrects the stale 60-second finding in older docs), runner starts portals only within the 230-second deadline and 60-second per-portal budget; it uses a service-only 15-minute cross-instance lease, abort-aware fetch/storage, 1-second drain/quarantine for non-cooperative work, checked run-row insertion and surfaced finalization failures.
+- Test coverage includes non-cooperative timeout/quarantine/no-overlap, request/portal/upstream abort distinctions, lease RPC failure and ownership, missing run ID, run insert/finalization failures, and manual-only/freshness regressions. CI is remote evidence; no local execution.
+- Still blocked from release: protected preview absent and lease migration `20261128194000_mfit_crawl_run_lease` is source-only/unapplied. No crawl was run. Manual/on-demand only, 600 ms pacing, 25-second request timeout, 14-day freshness/clearance bounds, Robert Half manual-only, eTeam excluded.
+
+## Other backlog snapshot
+
+- #411 remains stale/DRAFT/non-mergeable. Uploaded-DOCX timeout-send behavior is not approved; no incident replay. The 17 Oct 17:28 Chicago generated output DOCX, per-run R2 object/version, webhook correlation, Meta outbound ID, signed delivery/read receipt, and source-fact reconciliation are still missing.
+- #466 is stale/non-mergeable with no checks; the approved confirmed-skill mapping is already live via #616. No real resume/JD/confirmed-skill bundle or exported DOCX acceptance; no 95–100%/98% claim.
+- #646 Gmail account-switch guard is live; Poke-inspired #387 is stale/DRAFT/non-mergeable. Four-account cap remains; no proactive workers/scheduler/notifications/sending. OAuth, two-inbox isolation and real-phone acceptance remain open.
+- #651 location/remote filter semantics remain proposed/unapproved and checks fail.
+- #647 Kompas S10 is owner-held until 29 Nov CT; not released today. S9 real-model validation needs the authorized private model token. Issue #120/#168 remain open for 50 actual paired answers/human grading and native Windows/phone/WhatsApp acceptance.
+- Safe Merge Gate is disabled; Kompas Continuous Voice Delivery is disabled. No duplicate voice work or separate Bible-Keeper task was found in the accessible automation inventory.
+
+## Continue
+
+Continue: finish the protected-preview/review gates for #653's no-baseline refinement safety, and #649's preview plus controlled service-only lease migration. Exact blocker for the preview is private `KOMPAS_VERCEL_API_TOKEN`; the local execution wall is GitHub DNS failure/no checkout/dependencies/Next docs. Keep both PRs DRAFT, do not deploy/crawl, and keep #411's missing incident artifacts and approval boundary explicit.
+
+
+## 28 November 2026 21:28 UTC — Run33 exact release and crawler continuation
+
+- Master remains `50e6eba7b75ddf28a67cf87a6895795e7`; production deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky` is READY on `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`, and independent `job-dashboard-fawn.vercel.app` alias lookup agrees. Master is ahead; Vercel Git status is skipped by the ignored build step.
+- PR #649 actual head is `3aec5433b10a2382cf49a98d5aaad05d8a6e63f4` (body stale-cites `883fbeb3…); all six exact-head checks are SUCCESS. Static review confirms POST route maxDuration 60 vs runner 230s start deadline/60s portal allowance, GET route 300. Review comment 7246080712 records the route-budget blocker; prior review 7245402563 also found unchecked run-row insert and completion-update errors. Lease migration remains unapplied; protected preview absent. Keep draft.
+- Targeted Library search returned the general resume-tailoring paper but no incident-specific DOCX in results (not exhaustive). #411 remains DRAFT/non-mergeable; uploaded-DOCX timeout sending is unapproved. Only explicitly selected same-account library original (exact bytes, NOT TAILORED) is approved. 17 Oct incident source/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt remain missing; no replay.
+- #466 remains stale draft/non-mergeable; no final DOCX/live match. #646 Gmail account-switch guard is live; four accounts max, proactive workers/scheduler/notifications/sending off; real OAuth/two-inbox/mobile acceptance missing. #651 filter semantics are unapproved and checks fail. #647 remains held until 29 Nov CT; S9 real model, 50 paired answers/human grade and native Windows/WhatsApp/mobile acceptance open.
+- This run used remote source/status review and scoped context retrieval only. No local test/build, protected preview, DB mutation, crawl/portal, model/OAuth, message or device acceptance.
+
+**Continue:** Fix #649 route budget and checked runner audit writes only with a compliant checkout and installed Next.js 16.3.8 docs, exact CI, review, protected preview and controlled migration; then release and lock-only smoke. If still blocked, continue independent source/status review. Keep #651 proposed and #647 owner-held; preserve #120/#168.
+
+## 28 November 2026 20:34 UTC — Run32 late exact-status update
+
+- Current master: `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`; production alias independently READY on deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky`, SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Master Vercel status is SKIPPED by the ignored build step. Run31 corrected full CI `46149931520`, Plan/REA schema `46149931539`, Kompas baseline `46149931485` are now SUCCESS.
+- PR #649 head `3aec5433b10a2382cf49a98d5aaad05d8a6e63f4` has six exact-head gates SUCCESS. Still DRAFT/unreleased: POST `/api/crawl/jobs` maxDuration 60s vs runner 230s + 60s per portal; migration `20261128194000_mfit_crawl_run_lease.sql` is source-only/unapplied; protected preview absent. New review comment 7245402563 flags unchecked run-row insert and completion-update errors that can allow unaudited/incomplete runs.
+- PR #651 exact head `2fbf38bbe941ea1ee951f6386591b912d8e58083` has Lint/Typecheck/Build and schema FAILED; location/remote filter semantics are unapproved.
+- Read-only WhatsApp incident check: one `usage_events` row at 2026-10-17 22:28:27.372685 UTC (17:28 Chicago), score 87, 34 calls, NULL `source_event_key`; zero `resume_documents` and `resume_import_jobs` in the 20-minute window. iZap's only business has no WhatsApp number, is disconnected, no inbound/outbound proof, and the resume search returned zero. iZap cannot establish production delivery. Exact input/output DOCX, R2 object/version, webhook correlation, Meta ID and signed receipt remain missing. No replay/send.
+- PR #411 remains DRAFT/non-mergeable, 141 ahead/165 behind, no exact-head runs; uploaded-original timeout send is unapproved. #466 remains DRAFT/non-mergeable, only two targeted gates and negative-claim/context review blocker. #646 Gmail guard is live; four-account ceiling and Poke worker/scheduler/notifications/sending disabled; #580 closed unmerged. #647 S10 has seven green checks but non-mergeable and owner-held until 29 Nov CT; #644 full CI failed. S9 real-model, 50 actual pairs/human grading, and native device acceptance remain open.
+- New review comment on #649: `7245402563`. No local checkout/dependencies/Next 16.3.8 docs, local tests/build, protected preview, crawl, model, OAuth, email/WhatsApp send, R2/DB write or device acceptance.
+
+**Continue:** Restack #411 only in a compliant checkout and recover the original incident artifacts before any replay. If blocked, fix #649's route-duration and run-audit-write failures with the installed docs, exact tests/CI, independent review, protected preview and controlled lease migration. Keep #651 unapproved and #647 held until 29 Nov CT.
+
 ## 28 November 2026 13:35 UTC — run31 source-data validation correction
 
 - The first Plan/REA source update `4c6458baa0cb1e693a64e12ebea4aeadf7e674e0` failed full CI `46149755499`: a run31 REA record was inserted as an `unshift()` statement inside the array, causing a parser error at `src/lib/rea-register.ts:10:3959`. It was corrected in commit `1d7a24f241a7613bba293338cae28809160ccd20`; exact-head Plan/REA schema run `46149931539` is SUCCESS.
@@ -1278,3 +1387,17 @@ Continue: release the validated merged Gmail guard through the documented [ship]
 ### Run 30 Gmail release attempt correction
 
 The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2BdLdfPyoNEDStbbyghw) failed TypeScript at src/lib/plan-vision-journal.ts:648 because delivery="deploying" is outside the allowed enum. This is a documentation-schema error, not a Gmail source/test failure. The release entry is being corrected to the allowed "in progress" value; quality gates remain unchanged. Live alias is still the previous READY SHA fefaaf1. A single corrected [ship] commit will retrigger the normal production gate.
+
+
+## 28 November 2026 17:58 UTC — Run32 exact source/CI and blockers
+
+- Master `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`; production alias remains READY at `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Latest master deployment was canceled by the Ignored Build Step. No runtime release was attempted.
+- PR #649 latest head `09a598322c3996fc7ecfc77e3f3aceb0721b47a4` passes full CI `46159253022`, crawler freshness `46159253124`, Kompas baseline `46159253057`, Plan/REA `46159253079` and confirmed-skill `46159253049`. It remains DRAFT with no protected preview. Static review found its portal reservation is only a process-local Map; comments `7241370206` and `7242164409` require durable lease/fencing or cross-instance invocation guard plus tests before acceptance. No crawl was run.
+- #411 is still DRAFT/non-mergeable with no exact-head checks; current master compare shows 141 ahead/165 behind. No safe restack/transplant is possible without a compliant checkout and local dependencies/Next 16.3.8 docs. The 17 Oct 17:28 Chicago incident still lacks exact source/output DOCX, R2 object/version, webhook correlation, Meta ID and signed receipt; scoped Library search did not find the incident files. No replay/send.
+- Gmail #637 account-switch guard source blob matches current master and production; its CI `46137208957` and baseline `46137208960` passed. Live OAuth, two inboxes and narrow-phone acceptance remain unverified. Four-account maximum; proactive workers/scheduler/notifications/sending remain off.
+- Read-only crawler data remains stale (14,566 total, 12,407 active, 8,850 active contract-labelled; zero active contract rows in 14 days; latest run 10 Nov). No crawl, portal request, model, OAuth, mail/WhatsApp, R2/DB write or device test.
+
+- Vercel Sandbox creation for the compliant checkout was rejected with HTTP 402 `payment_required` on the Hobby plan; the provider says the limit resets at 2026-12-01T00:00:00.000Z. No billing or plan change was attempted. Local `git ls-remote` also failed because the container cannot resolve github.com. Protected preview additionally requires the private `KOMPAS_VERCEL_API_TOKEN`.
+- A public read-only GET `/api/crawl/jobs?limit=3` was attempted through the web retrieval interface but returned inaccessible; public API smoke remains unverified.
+
+**Next:** Continue #411 safe restack in a compliant checkout. If blocked, continue #649 cross-instance lease/fencing review and tests. Do not merge/deploy #649 or run a crawl while the process-local-only lock is unresolved. #647 remains owner-held until 29 Nov CT; coordinate with the separate voice task.
