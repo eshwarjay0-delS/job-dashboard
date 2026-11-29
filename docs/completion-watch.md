@@ -1,3 +1,12 @@
+## 29 November 2026 00:07 UTC — Run35 approval-provenance correction (WhatsApp fallback)
+
+**Continue:** The 17 Oct incident remains read-only/unverified; no fallback send is authorized from assistant summaries or PR text.
+
+- Scoped prior-context retrieval recovered direct user messages on 11 Oct: preserve original WhatsApp resumes, organize/store only, do not reformat, and keep libraries separate by email; 12 Oct reinforces email-based classification/organization.
+- The search did not recover direct owner-authored approval for closest-library fallback on 27 Oct, or direct approval for the assistant-recorded 19 Nov explicit-selection/NOT TAILORED timeout fallback, uploaded-original-after-timeout sending, or the exact label. Prior assistant/PR notes are not approval evidence; this scoped search does not prove all chats were accessible.
+- PR #411 body is corrected and remains open, DRAFT, non-mergeable. The timeout-send behavior is unapproved. Current master has explicit-selection/path/email checks, but source presence is not approval or proof of delivery.
+- The exact uploaded source/output DOCX, R2 object/version, webhook/request correlation, Meta ID and signed delivery/read receipt remain missing. No replay/send, R2 write, model call, or device test.
+
 ## 28 November 2026 23:58 UTC — Run35 crawler route/audit follow-through and Gmail duplicate cleanup
 
 **Continue:** The approved crawler reliability work remains open; #411's historical WhatsApp incident cannot be replayed without original artifacts and the uploaded-DOCX timeout-send behavior is not approved.
