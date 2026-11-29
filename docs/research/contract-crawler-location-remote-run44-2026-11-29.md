@@ -21,3 +21,8 @@ Current master and PR #617 base source blob hashes matched for all five files. T
 
 ## Release gate and next step
 Keep manual/on-demand only. Require exact-head CI, source review, protected preview, public API smoke, rollback evidence and the unresolved lease/retirement safety review before merging or deploying. Do not run a live crawl or portal request without explicit authorization.
+
+
+### Run44 schema correction
+
+The initial PR #660 exact-head schema check 46293275902 failed at scripts/tests/rea-register.test.mjs:15 because the existing Run43 REA entry referenced supabase/migrations/20261128194000_mfit_crawl_run_lease.sql, which is not present on current master (it is proposed in PR #657). The REA source locator is corrected to the #657 URL rather than treating the migration as merged. Full CI 46293276008 and regression 46293275900 were still IN_PROGRESS at the last check; baseline, manual-only and freshness passed. Fresh exact-head schema must be checked. No local execution, protected preview/API smoke, crawl, portal request, database mutation or production deployment.

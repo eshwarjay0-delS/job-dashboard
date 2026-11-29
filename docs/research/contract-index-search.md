@@ -27,3 +27,6 @@ The approved PR #617 was safely restacked onto current master as code commit 18a
 
 
 This is source implementation, not local test execution. The old PR's green gates are not transferred to the restack; exact-head CI is pending. No protected preview, public API smoke, live crawl, portal request, DB mutation, application submission or production deployment occurred. Keep the crawler manual/on-demand and release-gated.
+
+
+Run44 restack update: approved PR #617 location/remote filtering was copied onto current master in PR #660 after all five code/test blobs matched the PR base. Exact-head CI is pending; schema 46293275902 exposed an existing REA locator pointing to a branch-only crawler lease migration. The locator is corrected to PR #657, and fresh schema validation is required. No local tests, preview, API smoke or crawl.

@@ -1448,3 +1448,8 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - **Kompas:** #647 remains owner-held; #619 belongs to the separate voice/capture task. 50 real paired responses/human grades and native Windows/phone/WhatsApp acceptance remain open; no duplicate voice edits.
 
 **Next:** wait for new exact-head CI on the restacked crawler PR; then source review, protected preview and public API smoke. Keep manual-only and all cost/portal/device gates closed. No completion claim.
+
+
+### Run44 exact-head schema correction
+
+PR #660 head 3fa2a2192fab7855584d563d93f787bae6866f6d: full CI 46293276008 and crawler regression 46293275900 are still IN_PROGRESS; Kompas baseline 46293275939, manual-only 46293275875 and crawler-freshness 46293275879 are SUCCESS. Schema 46293275902 FAILED because the existing Run43 REA entry references the crawler lease migration path that is not present on master (the migration is still proposed in #657). This is a documentation locator failure, not a crawler test failure. The follow-up changes that REA locator to a PR URL; rerun exact-head schema and do not transfer prior checks. No local tests/build, protected preview, API smoke, crawl, portal request, DB mutation or production deploy.
