@@ -133,7 +133,7 @@ async function crawlOne(service: ReturnType<typeof createServiceClient>, adapter
       p_portal: adapter.portal,
       p_cutoff: new Date(Date.now() - 14 * 86400000).toISOString(),
     }).abortSignal(signal)
-    if (retireError) throw new Error(`retire: ${retireError.message`)
+    if (retireError) throw new Error(`retire: ${retireError.message}`)
   }
   return result
 }
