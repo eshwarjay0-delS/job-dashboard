@@ -129,3 +129,9 @@ The current production WhatsApp acceptance helper has a 70% raw job-post shortfa
 ## Run48 — safe restack blocker for approved #417
 
 PR #417's score-only Gemini final-DOCX feedback is directly approved, but its shared files diverged from the PR base. Base → current master blob SHAs: `src/lib/tailor.ts` 5a30759c → f6aed926; `src/lib/claude.ts` 2a29fe7c → a1b313d6; `package.json` 9633dc7 → b0cf953; `.github/workflows/ci.yml` 9e39278 → 52943623. Without a compliant local checkout/dependencies/Next.js docs and DNS, safe reapplication is not possible. The authorized resume/JD/confirmed-experience bundle, Gemini credential and final DOCX are also absent. No model call, export, live score, or automated correction/re-export/recheck occurred.
+
+
+
+## 29 November 2026 — Run49 score-only review status
+
+The 95–100% owner goal is **supported JD coverage**, not keyword inflation; 98% was assistant wording. No exact resume/JD/explicit-confirmation bundle or exported DOCX was available for live acceptance. The confirmed-skill mapping #616 remains in production source. PR #417's directly approved scope is one Gemini score/feedback pass on the actual final DOCX and missing/weak-keyword identification; automated correction/re-export/recheck is not approved. Its draft head `3ef8e54cc5e799cb7fbcc60c6a4c2e9b0963255d` has three successful checks (Plan/REA `43760134011`, WhatsApp recovery `43760133983`, ATS diagnostic `43760133985`); full CI and Kompas baseline are absent. The shared code/workflow files diverged from its base, and this runtime has no compliant checkout/dependencies/Next docs or GitHub DNS. No Gemini call, DOCX export, correction or live score. Continue only after those prerequisites are restored.
