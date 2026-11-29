@@ -1,3 +1,17 @@
+## 29 November 2026 18:34 UTC — Run48 continuation after Run47 merge
+
+**Continue:** restack the approved location/remote contract-crawler filters from #660 onto the latest master, keep it Draft, and validate the exact new PR head. Do not merge or deploy without the protected preview and release evidence.
+
+- **Documentation:** Run47 PR #659 merged as `8e9a4620e90fc3ccfde6fdd17ac816d92373d7fd`. It is documentation/Plan & Vision/REA only. Vercel production deployment for that commit was CANCELED by the ignored-build-step policy; production alias remains the runtime SHA `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`. Do not force a documentation-only build.
+- **Contract crawler:** PR #660 code head `4f5cf78ab4cf300e698eb86745cbeb5163e2d859` has all six exact-head checks SUCCESS (full CI, freshness/classification, manual-only, Plan/REA, Kompas baseline and confirmed-skill). It is Draft/nonmergeable after master advanced. Verified all five code/test files are unchanged between #660's base `f8a3769a72352b67a970d1c8c5e7e1e0ffaa35be` and post-#659 master, then copied those five exact #660 files onto a new branch from #659 merge commit. This is a safe code-only restack; no local test execution.
+- **Source-review limits:** remote-only is a literal `location ILIKE '%remote%'`; it will not recognize labels such as work-from-home, virtual, or anywhere. Location tokens are ANDed. The current tests assert source patterns, not query semantics. These are review gaps, not verified production failures; no filter expansion was made.
+- **Live crawler:** the read-only production contract endpoint returned HTTP 200 but an empty 14-day `jobs` list. Last recorded portal data was 10 Nov. No crawl, portal request, migration, or database write.
+- **WhatsApp:** 17 Oct 17:28 Chicago failure remains unrecovered. iZap has zero linked numbers/disconnected; original source/output DOCX, R2 object/version, webhook correlation, Meta ID and signed receipt are missing. No replay/send.
+- **Resume:** #417 score-only Gemini final-DOCX review is the approved first stage; its stale Draft head has three green checks but full CI and Kompas baseline are missing. No authorized resume/JD/confirmed-experience bundle, Gemini credential, or exported DOCX is available; automated correction/re-export/recheck is not approved.
+- **Gmail/mobile:** #646 account-switch guard remains live; read-only endpoint returned 3 accounts/max 4 with null sync timestamps. Poke workers/scheduler/notifications/sending remain off; two-inbox/selected-From/reconnect/phone acceptance is open.
+- **Kompas:** #647 S10 is owner-held. Actual 50 paired answers, human grading, native Windows/web/WhatsApp/mobile acceptance remain open. Kompas Continuous Voice Delivery automation is disabled; no duplicate voice work started. No active Bible-Keeper audit was found.
+- **Execution wall:** no compliant checkout/dependencies/installed Next.js docs; `git ls-remote` fails because this runtime cannot resolve github.com. No local code/test/build, protected preview, model/OAuth, crawl, send, R2/DB mutation or device test.
+
 ## 29 November 2026 16:33 UTC — Run46 approval-provenance correction and hard blockers
 
 - The current owner task explicitly prioritizes WhatsApp resume reliability and contract job search/crawler, so continued review and documentation are authorized. Scoped prior-context searches did **not** recover direct user-authored approval for PR #658's exact two-line parser or PR #657's specific lease migration/production crawl. Older Run45 assistant-generated approval claims are superseded.
