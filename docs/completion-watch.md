@@ -1293,3 +1293,13 @@ Continue: release the validated merged Gmail guard through the documented [ship]
 ### Run 30 Gmail release attempt correction
 
 The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2BdLdfPyoNEDStbbyghw) failed TypeScript at src/lib/plan-vision-journal.ts:648 because delivery="deploying" is outside the allowed enum. This is a documentation-schema error, not a Gmail source/test failure. The release entry is being corrected to the allowed "in progress" value; quality gates remain unchanged. Live alias is still the previous READY SHA fefaaf1. A single corrected [ship] commit will retrigger the normal production gate.
+
+
+## 29 November 2026 02:34 UTC — Run 32 PR #653 stale test correction
+
+**Continue:** owner-approved swipe-reply refinement must never send a baseline or partial resume after failure; the previous delivered file remains unchanged and the bot explains the hold. Initial-JD fallback remains a separate explicit same-account Files/Library path.
+
+- PR #653 exact head before correction `e7a35a3023dd9c85366e110dd13eb42f85d0fa49` full CI `46214768674` failed one existing test in `scripts/tests/resume-guards.test.mjs`: it expected identity/contact/date failure to send the chosen baseline and asserted the prior refusal text. The #653 route change is the approved text-only policy, so the assertions were stale, not a reason to restore baseline sends.
+- Test-only correction commit `a8eff1ae651e7380e3a1681ee7b0aeae4567df0b` isolates `refine()`, expects the new no-file refusal for missing source and failed `sameResumeFacts`, and forbids `sendBaseline`, `sendSelectedOriginal`, or baseline delivery inside the refine function. No local tests were run.
+- The correction is on the existing #653 branch. Exact-head CI and focused WhatsApp recovery, confirmed-skill, Kompas baseline and Plan/REA checks must be read after this final documentation update; do not inherit old-head success. Keep DRAFT pending exact-head full CI and legitimate protected preview/review. No production deployment, real WhatsApp send/replay, R2 write, model call or DB mutation.
+- The 17 Oct 17:28 Chicago incident remains unverified; output DOCX, R2 version, webhook correlation, Meta outbound ID and signed receipt are missing. No historical replay/send.
