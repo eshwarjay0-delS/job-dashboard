@@ -124,3 +124,8 @@ The approved confirmed-skill attribution mapping remains in production via #616.
 ## 29 November 2026 — Run47 threshold and approval provenance correction
 
 The current production WhatsApp acceptance helper has a 70% raw job-post shortfall-delivery band with a 95% supported-coverage floor; it can disclose a raw JD gap rather than treating it as a clean 95–100% match. Scoped prior-context retrieval did not recover direct owner approval for that exact 6 November threshold. This run did not change it. Do not report a live 95–100% match from unit tests or a coverage number alone: require the exact source resume, JD, explicit skill confirmations and exported DOCX. PR #417's direct 3 November approval covers Gemini's final-DOCX score/feedback and missing/weak keyword identification only; automatic correction, re-export and recheck remain unapproved.
+
+
+## Run48 — safe restack blocker for approved #417
+
+PR #417's score-only Gemini final-DOCX feedback is directly approved, but its shared files diverged from the PR base. Base → current master blob SHAs: `src/lib/tailor.ts` 5a30759c → f6aed926; `src/lib/claude.ts` 2a29fe7c → a1b313d6; `package.json` 9633dc7 → b0cf953; `.github/workflows/ci.yml` 9e39278 → 52943623. Without a compliant local checkout/dependencies/Next.js docs and DNS, safe reapplication is not possible. The authorized resume/JD/confirmed-experience bundle, Gemini credential and final DOCX are also absent. No model call, export, live score, or automated correction/re-export/recheck occurred.
