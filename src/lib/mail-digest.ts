@@ -26,10 +26,12 @@ export function toggleDigestSenderMute(rules: readonly NotifyRule[], account: st
   const key = notifyRuleKey(normalizedAccount, normalizedEmail)
   if (!key) return [...rules]
   const currentlyMuted = rules.some(rule => rule.mode === "never" && notifyRuleKey(rule.account, rule.email) === key)
+  if (currentlyMuted) {
+    // Remove only the mute. A separate "always" rule for this inbox/sender survives.
+    return rules.filter(rule => !(rule.mode === "never" && notifyRuleKey(rule.account, rule.email) === key))
+  }
   const retained = rules.filter(rule => notifyRuleKey(rule.account, rule.email) !== key)
-  return currentlyMuted
-    ? retained
-    : [...retained, { account: normalizedAccount, email: normalizedEmail, mode: "never" as const }]
+  return [...retained, { account: normalizedAccount, email: normalizedEmail, mode: "never" as const }]
 }
 
 /** Radar entries are per inbox; a provider thread ID alone is not a global key. */
@@ -38,6 +40,18 @@ export function waitingDaysForDigestMail(radar: readonly DigestRadarIdentity[], 
   return radar.find(row => interviewThreadKey(normalizeIdentity(row.account), row.threadId) === key)?.daysWaiting ?? 0
 }
 
+
+/** All muted inbox/sender rules, even when the sender has no current digest mail. */
+export function mutedNotifyRules(rules: readonly NotifyRule[]): NotifyRule[] {
+  const byKey = new Map<string, NotifyRule>()
+  for (const rule of rules) {
+    if (rule.mode !== "never") continue
+    const account = normalizeIdentity(rule.account), email = normalizeIdentity(rule.email)
+    const key = notifyRuleKey(account, email)
+    if (key) byKey.set(key, { account, email, mode: "never" })
+  }
+  return [...byKey.values()]
+}
 
 /** Enforce the four-inbox ceiling in server data paths, matching the mobile UI. */
 export const MAX_GMAIL_ACCOUNTS = 4
