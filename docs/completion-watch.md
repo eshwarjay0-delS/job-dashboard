@@ -1,3 +1,8 @@
+## 29 November 2026 16:12 UTC — Run45 schema failure corrected
+
+- PR #659 exact initial head `4e49904d814cbef75d55dbf054fd0481a943a112` had Kompas baseline SUCCESS, but Plan/REA schema run `46282623451` failed because an existing REA session referenced the crawler lease migration path that is not on master (only PR #657). This was not a production migration issue.
+- Corrected the REA source locator to the safe remote branch/path form `origin/fix/crawler-postgres-fencing-run40-ci-retrigger:supabase/migrations/20261128194000_mfit_crawl_run_lease.sql`; no migration was copied or applied. Exact-head checks must rerun after the correction. Do not merge until all required gates are green.
+
 ## 29 November 2026 15:59 UTC — Run45 current master, release and approval-gated backlog
 
 **Continue: restack the approved WhatsApp two-line parser (#658) and crawler lease-fencing (#657) code-only slices on current master in a compliant checkout; do not merge or release until their independent review and protected-preview gates are cleared.**
