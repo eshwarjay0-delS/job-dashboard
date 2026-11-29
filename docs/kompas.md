@@ -126,3 +126,8 @@ BNY NotebookLM audio recommendations and uploaded BNY PDF materials belong to ON
 PR #620 is an approved but unshipped level-voice candidate. Its exact-head full CI run 46092594973 fails the brief-mode word ceiling in `scripts/tests/kompas-grounding-route.test.mjs:202`; the personality band currently overrides the shorter brief/quick-fact cap. Its copy also describes Saviynt/IAM and Microsoft Sentinel/SQL-injection customer incidents as personal history, while the Houston resume fixture only contains Fortinet/AWS network work. Review comment 7231687148 records both blockers. No live model key/sample was available; deterministic fallback rows are not live-model acceptance. Do not merge or deploy until the brief-mode cap and no-fabrication tests pass on the exact head.
 
 The current production alias remains READY at 593dff; master is dc4f82a, two commits ahead. The newer personality modules and live-session work are not in production. No deployment was attempted. The separate Kompas Continuous Voice Delivery automation is disabled; no duplicate capture/voice edits were made.
+
+
+## 29 November 2026 — Run43 chief relevance and native acceptance status
+
+No source behavior changed in this run. PR #647 S10 remains owner-held; the 29 Nov date is not ship authorization. Actual 50 authenticated Kompas/ChatGPT answer pairs with source-matched resume/JD and independent human scoring, plus native Windows/web/WhatsApp/mobile voice and session acceptance, remain open. Deterministic CI and source review do not establish real-model quality, 98% relevance, or native-device success. No model call or device interaction was performed.
