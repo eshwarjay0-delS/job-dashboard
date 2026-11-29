@@ -21,25 +21,35 @@ function loadTS(file, mocks, sandbox = {}) {
   return module.exports
 }
 
-test('runner forwards the portal signal to fetch and storage operations', async () => {
+test('runner forwards the portal signal to fetch and lease-fenced write RPCs', async () => {
   const fetchSignals = [], upsertSignals = [], retireSignals = []
-  const query = log => ({
-    abortSignal(signal) { log.push(signal); return this },
-    then(resolve, reject) { return Promise.resolve({ error: null }).then(resolve, reject) },
-  })
   const rpcCalls = []
+  const outcomes = {
+    acquire_mfit_crawl_run_lease: { data: true, error: null },
+    upsert_mfit_crawl_jobs_with_lease: { data: 1, error: null },
+    retire_mfit_crawl_jobs_with_lease: { data: 0, error: null },
+    release_mfit_crawl_run_lease: { data: true, error: null },
+  }
   const service = {
-    async rpc(name, args) { rpcCalls.push({ name, args }); return { data: true, error: null } },
-    from(table) {
-      if (table === 'mfit_crawl_runs') {
-        return {
-          insert() { return { select() { return { single: async () => ({ data: { id: 'run-1' }, error: null }) } } } },
-          update() { return { eq() { return this }, then(resolve, reject) { return Promise.resolve({ error: null }).then(resolve, reject) } } },
-        }
+    rpc(name, args) {
+      rpcCalls.push({ name, args })
+      const builder = {
+        abortSignal(signal) {
+          if (name === 'upsert_mfit_crawl_jobs_with_lease') upsertSignals.push(signal)
+          if (name === 'retire_mfit_crawl_jobs_with_lease') retireSignals.push(signal)
+          return this
+        },
+        then(resolve, reject) {
+          return Promise.resolve(outcomes[name] || { data: null, error: { message: 'unexpected RPC' } }).then(resolve, reject)
+        },
       }
+      return builder
+    },
+    from(table) {
+      assert.equal(table, 'mfit_crawl_runs', 'job writes must use the fenced RPC, not table mutations')
       return {
-        upsert() { return query(upsertSignals) },
-        update() { return { eq() { return this }, lt() { return this }, abortSignal(signal) { retireSignals.push(signal); return this }, then(resolve, reject) { return Promise.resolve({ error: null }).then(resolve, reject) } } },
+        insert() { return { select() { return { single: async () => ({ data: { id: 'run-1' }, error: null }) } } } },
+        update() { return { eq() { return this }, then(resolve, reject) { return Promise.resolve({ error: null }).then(resolve, reject) } } },
       }
     },
   }
@@ -49,36 +59,56 @@ test('runner forwards the portal signal to fetch and storage operations', async 
   }
   const collect = loadTS('src/lib/crawl/collect.ts', {}, { fetch: fakeFetch })
   const adapter = {
-    portal: 'synthetic-run32', firm: 'Synthetic',
+    portal: 'synthetic-run37', firm: 'Synthetic',
     listUrls: ['https://jobs.example.test/list'],
-    parseList: () => [{ title: 'Contract Security Analyst', url: 'https://jobs.example.test/role/1', engagement: 'Contract' }],
+    parseList: () => [{
+      title: 'Contract Security Analyst',
+      url: 'https://jobs.example.test/role/1',
+      location: 'Remote',
+      engagement: 'Contract',
+      payRange: '$70-$85/hr',
+      postedAt: '2026-11-28',
+      description: 'Synthetic listing',
+    }],
   }
   const { runCrawl } = loadTS('src/lib/crawl/runner.ts', {
     '@/lib/supabase/service': { createServiceClient: () => service },
-    './adapters': { ADAPTERS: [adapter] },
+    './adapters": { ADAPTERS: [adapter] },
     './classify': { classifyWorkType: () => 'contract', normalizeDate: () => null },
     './collect': collect,
     './text': { scrubContacts: text => text },
   }, { fetch: fakeFetch })
   const results = await runCrawl()
   assert.equal(results.length, 1)
-  assert.equal(results[0].portal, 'synthetic-run32')
+  assert.equal(results[0].portal, 'synthetic-run37')
   assert.equal(results[0].firm, 'Synthetic')
   assert.equal(results[0].found, 1)
   assert.equal(results[0].upserted, 1)
   assert.equal(fetchSignals.length, 1)
   assert.equal(upsertSignals.length, 1)
   assert.equal(retireSignals.length, 1)
-  assert.equal(upsertSignals[0], retireSignals[0], 'the same portal signal is used for both write queries')
+  assert.equal(upsertSignals[0], retireSignals[0], 'both write RPCs receive the portal signal')
   assert.ok(fetchSignals[0] instanceof AbortSignal, 'fetch receives a request-level signal')
-  assert.ok(upsertSignals[0] instanceof AbortSignal, 'write queries receive the portal signal')
+  assert.ok(upsertSignals[0] instanceof AbortSignal, 'upsert RPC receives a signal')
   assert.notEqual(fetchSignals[0], upsertSignals[0], 'fetch wraps the portal signal so its own request timeout remains available')
-  assert.deepEqual(rpcCalls.map(call => call.name), ['acquire_mfit_crawl_run_lease', 'release_mfit_crawl_run_lease'])
-  assert.equal(rpcCalls[0].args.p_lease_token, rpcCalls[1].args.p_lease_token, 'only the acquiring invocation can release its lease')
+  assert.deepEqual(rpcCalls.map(call => call.name), [
+    'acquire_mfit_crawl_run_lease',
+    'upsert_mfit_crawl_jobs_with_lease',
+    'retire_mfit_crawl_jobs_with_lease',
+    'release_mfit_crawl_run_lease',
+  ])
+  const token = rpcCalls[0].args.p_lease_token
+  assert.equal(rpcCalls[1].args.p_lease_token, token, 'job upsert must use the acquiring lease token')
+  assert.equal(rpcCalls[2].args.p_lease_token, token, 'retirement must use the acquiring lease token')
+  assert.equal(rpcCalls[3].args.p_lease_token, token, 'only the acquiring invocation can release the lease')
+  assert.equal(rpcCalls[1].args.p_rows.length, 1)
+  assert.equal(rpcCalls[1].args.p_rows[0].portal, 'synthetic-run37')
+  assert.equal(rpcCalls[1].args.p_rows[0].url, 'https://jobs.example.test/role/1')
+  assert.equal(rpcCalls[2].args.p_portal, 'synthetic-run37')
   const runnerSource = readFileSync(resolve(root, 'src/lib/crawl/runner.ts'), 'utf8')
   assert.match(runnerSource, /politeFetcher\(adapter\.gapMs \?\? 600,\s*25_000,\s*signal\)/, 'runner forwards the portal signal into the fetcher')
+  assert.doesNotMatch(runnerSource, /\.from\(["']mfit_crawl_jobs["']\)\.(?:upsert|update)/, 'job writes must not fall back to direct table mutations')
 })
-
 
 function leaseRunner({ acquired = true, acquireError = null, quarantined = false, runInsertError = null, missingRunId = false, finishError = null } = {}) {
   const calls = []
