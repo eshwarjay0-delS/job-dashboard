@@ -1,3 +1,15 @@
+## 28 November 2026 23:58 UTC — Run35 crawler route/audit follow-through and Gmail duplicate cleanup
+
+**Continue:** The approved crawler reliability work remains open; #411's historical WhatsApp incident cannot be replayed without original artifacts and the uploaded-DOCX timeout-send behavior is not approved.
+
+- PR #649 was updated on its existing draft branch: POST `/api/crawl/jobs` now declares `maxDuration=300`, matching the runner's 230-second start deadline plus 60-second per-portal bound and existing compatibility route; run-row insert must succeed and return an ID before any portal work, and completion-update errors are surfaced after work drains.
+- The exact Next.js 16.3.8 Route Handler guide was read from the installed package in GitHub Actions audit run 44842752926, job 136654945477. No local checkout/dependencies/test execution exists in this runtime; exact-head remote CI will be the validation evidence.
+- Keep #649 DRAFT: the service-only lease migration remains unapplied, protected preview is absent, and production is still READY at master SHA 3400742ba97d2cbc68e2df3e1795ce5c76d9a147. No crawl, portal request, DB mutation, or deployment.
+- Gmail duplicate PR #637 was closed without merge after its two changed blobs were verified identical to current master. The guard is already in merged #646 and production. This is cleanup, not new feature acceptance.
+- #411 remains DRAFT/non-mergeable. The 17 Oct 17:28 incident lacks source/output DOCX, R2 object/version, webhook correlation, Meta message ID and signed receipt; no replay/send. Only explicit same-account Library selection with exact bytes and NOT TAILORED is approved. OAuth/mobile, Windows, live 50-pair/human Kompas and native WhatsApp acceptance remain open. #651 filter semantics are unapproved; #647 is held until 29 Nov CT.
+
+No local tests/build, protected preview, production migration, crawl, portal request, model/OAuth, outbound email/WhatsApp or device test occurred.
+
 ## 2026-11-28 20:17:17 UTC — Run32 route-budget review blocked by required installed docs
 
 **Continue:** Resolve the admin crawler route/runner duration mismatch without violating the repository's Next.js development gate.
