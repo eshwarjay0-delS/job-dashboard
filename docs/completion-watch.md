@@ -1,3 +1,16 @@
+## 29 November 2026 16:33 UTC — Run46 approval-provenance correction and hard blockers
+
+- The current owner task explicitly prioritizes WhatsApp resume reliability and contract job search/crawler, so continued review and documentation are authorized. Scoped prior-context searches did **not** recover direct user-authored approval for PR #658's exact two-line parser or PR #657's specific lease migration/production crawl. Older Run45 assistant-generated approval claims are superseded.
+- PR #658 is now **DRAFT** with corrected description; exact head `e954066003faa791d603adaec5ba8b751e376f55` retains four remote gates SUCCESS, but preview was canceled by ignored-build-step. No real intake, DOCX acceptance, merge or deployment.
+- PR #657 is now **DRAFT** with corrected description; exact head `a7882f16864b91df207cbbe2bb6ba4a416acb06d` retains six remote gates SUCCESS including PostgreSQL fencing/race integration, but it is nonmergeable on its old base. Healthy-empty vs parse-failure retirement, independent review, protected preview, isolated Supabase cost confirmation and rollback remain unresolved. No migration or crawl.
+- Read-only iZap status at 16:33 UTC: the sole business has zero linked WhatsApp numbers; `connected=false`, registration disconnected, webhooks/history/sending never. A one-hour Meta Embedded Signup link was generated for the owner; completion is required. No outbound message was sent.
+- Files Library searches did not find the exact 17 Oct 17:28 Chicago source/output DOCX or correlated R2/Meta receipt. No replay. The incident remains unverified.
+- Resume alignment: confirmed-skill source #616 is live, but no authorized resume/JD/confirmed-experience bundle or exported DOCX acceptance is available; 95% floor/98% target remains unverified.
+- Gmail #646 account-switch guard is live; four accounts max. Stale #474 removes guards; Poke workers/scheduler/notifications/sending remain disabled. Contract crawler data is stale (last read 10 Nov; no crawl). Kompas #647 remains owner-held pending explicit ship; 50 real pairs, human grading and native device acceptance remain open.
+- No compliant local checkout, dependencies or installed Next.js docs; no local code/test/build execution. Remote CI is evidence for the exact PR heads only, not production acceptance.
+
+**Continue:** update this existing Run45 documentation PR with the correction, rerun exact-head CI/Plan-REA, and keep runtime branches draft. For WhatsApp, owner must complete signup and provide/correlate the original source/output DOCX, R2 object/version, webhook request, Meta ID and signed delivery/read receipt before replay. Resume acceptance needs the authorized resume/JD/confirmed-experience bundle and final DOCX. Crawler migration needs explicit approval, cost confirmation, protected preview, rollback and healthy-empty semantics. Gmail restack must preserve #646/#623 guards; Poke stays off. Kompas #647 needs explicit ship approval.
+
 ## 29 November 2026 16:14 UTC — Run45 syntax correction
 
 - Corrected the missing trailing array comma after the Run45 Plan Journal entry. The exact-head schema run `46282824267` failed with `Expected ',', got '{'` at line 19; this was a documentation syntax error introduced during the previous source-locator correction.
