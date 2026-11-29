@@ -152,3 +152,19 @@ test('legacy recovery uses stable JD identity and refuses a duplicate persisted 
   assert.doesNotMatch(webhook, /const jdId = "legacy-" \+ last\.at/)
   assert.match(queue, /existing\.from === from && existing\.userId === userId && existing\.jd === jd/)
 })
+test('swipe-reply refinement never sends the original or partial baseline on any failure', () => {
+  const start = webhook.indexOf('async function refine(')
+  const end = webhook.indexOf('\nasync function deliver(', start)
+  assert.ok(start >= 0 && end > start, 'the swipe-reply function can be isolated')
+  const refine = webhook.slice(start, end)
+
+  assert.match(refine, /if \(!hasAnyKey\(keys\)\) return sendText\(from, "AI rewriting is unavailable right now\. No file was sent; your previous resume is unchanged\."\)/)
+  assert.match(refine, /catch \(error\) \{[\s\S]*?return sendText\(from, timedOut[\s\S]*?No file was sent; your previous resume is unchanged/)
+  assert.match(refine, /if \(!whatsappRewriteUsable\(result\)\) \{[\s\S]*?No file was sent; your previous resume is unchanged/)
+  assert.match(refine, /if \(!file\) \{[\s\S]*?No file was sent; your previous resume is unchanged/)
+  assert.match(refine, /if \(!source\) \{[\s\S]*?No file was sent; your previous resume is unchanged/)
+  assert.match(refine, /if \(!\(await sameResumeFacts\(source, file\)\)\) \{[\s\S]*?No file was sent; your previous resume is unchanged/)
+  assert.doesNotMatch(refine, /sendBaseline|sendClosest|deliver\(from, baseline/)
+  assert.ok(refine.indexOf('sameResumeFacts(source, file)') < refine.indexOf('await deliver('), 'identity verification remains before document delivery')
+})
+
