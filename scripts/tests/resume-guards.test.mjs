@@ -218,20 +218,24 @@ test('keywords: Java not matched inside JavaScript', () => {
 })
 
 // Guarded WhatsApp refine failures must never attribute a non-email mismatch to email.
-// A missing original still sends no file. An identity, contact, or date mismatch does not
-// send the rewritten bytes; it sends the already-chosen baseline and names that reason.
-test('WhatsApp refine: missing original and failed identity verification have distinct, accurate refusals', () => {
+ // Missing originals and identity/contact/date mismatches are text-only: never resend
+ // the baseline or deliver rewritten bytes when the preservation gate fails.
+test('WhatsApp refine: missing original and failed identity verification never send a file', () => {
   const route = readFileSync(new URL('../../src/app/api/whatsapp/webhook/route.ts', import.meta.url), 'utf8')
-  assert.match(route, /if \(!source\) \{\s*return sendText\(from, "I could not verify the original resume for this update, so no file was sent\."\)/)
-  assert.match(route, /if \(!\(await sameResumeFacts\(source, file\)\)\) \{\s*await sendBaseline\("The update failed identity\/contact\/date verification, so I sent your original resume instead\.", source, meta\)/)
-  assert.match(route, /sendSelectedOriginal\("The update failed identity\/contact\/date verification, so I sent your original resume instead\."\)/)
+  const start = route.indexOf('async function refine(')
+  const end = route.indexOf('\nasync function deliver(', start)
+  assert.ok(start >= 0 && end > start, 'the swipe-reply function can be isolated')
+  const refine = route.slice(start, end)
+
+  assert.match(refine, /if \(!source\) \{\s*return sendText\(from, "I could not verify the original resume for this update, so no file was sent\. Your previous resume is unchanged\."\)/)
+  assert.match(refine, /if \(!\(await sameResumeFacts\(source, file\)\)\) \{\s*return sendText\(from, "The update failed name, contact or employment-date verification\. No file was sent; your previous resume is unchanged\."\)/)
+  assert.doesNotMatch(refine, /sendBaseline|sendSelectedOriginal|deliver\(from, baseline/)
   assert.match(route, /explicitlySelectedSameAccountLibraryResume\(files, userId, resumePath\)/)
   assert.doesNotMatch(route, /The rewrite did not keep your name, contact details and dates/)
   assert.doesNotMatch(route, /failed the contact-details or employment-date preservation check/)
   assert.match(route, /docxIdentityText\(source\)/)
   assert.match(route, /docxIdentityText\(file\)/)
 })
-
 test('resume identity: email-only mismatch logs category without exposing addresses', () => {
   const identity = readFileSync(new URL('../../src/lib/resume-identity.ts', import.meta.url), 'utf8')
   assert.match(identity, /if \(emails\(source\) !== emails\(output\)\) \{[\s\S]*?categories: \["email"\][\s\S]*?return false/)
