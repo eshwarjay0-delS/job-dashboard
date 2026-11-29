@@ -239,3 +239,10 @@ The four-connected-inbox maximum is owner-confirmed. Account identity, receiving
 The four-account account-scoped digest and normal-flow mobile navigation slice from the 6f3cdcb backlog commit is in production SHA 593dff. The four-account ceiling remains owner-approved. Each inbox retains its own identity, selected-From, reconnect and thread context. Proactive Poke workers, scheduler, notifications and automatic sending remain disabled.
 
 PR #577's account-scoped interview-board anchors remain a separate open draft; its earlier full CI failed on stale-base shared lint and it still needs a current-master restack, exact-head full CI, protected preview and two-inbox/narrow-phone acceptance. No Gmail OAuth, mailbox read, draft/send action or device test was performed.
+
+
+## 28 November 2026 — run36 multi-account status
+
+The account-switch generation guard from PR #646 and the bounded Gmail `Retry-After` parser from PR #458 are in the canonical production ancestry. The retry helper honors delta-seconds and HTTP-date values without shortening server delays, preserves the existing fallback, and turns waits beyond 24 hours into an explicit hold rather than an early automatic retry. This is source/CI and deployment ancestry, not live OAuth acceptance.
+
+PR #474 remains DRAFT/nonmergeable and 116 commits behind current master, with no exact-head checks. The owner-confirmed scope remains a maximum of four connected accounts, per-account/thread identity, selected-From preservation and normal-flow mobile navigation below the sticky header. Two-inbox collision, selected-From/reconnect and narrow-phone acceptance remain open. Proactive Poke workers, scheduling, notifications and sending remain disabled. No Gmail OAuth, inbox mutation or outbound email was performed.

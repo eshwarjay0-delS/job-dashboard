@@ -92,3 +92,10 @@ Actual Windows Live Captions listen-through, complete-tail preservation and nati
 PR #618 merged as 35c1400e7ee00ce06b82c942539ddea7b2d3a5a2. Its added level-personality modules and deterministic offline evaluation are source changes only; the modules are not wired into the canonical answer route and no model key/live eval was available. Production alias remains READY at 593dff29044a4ec57284d7829ab951c2d499f193, one commit behind #618 merge. No new production release was made.
 
 PR #619 belongs to the separate voice/capture work: current head d1d317ba398d6428eeb18a8c6936f7349a56dc5b; full CI 46091751541 remains IN_PROGRESS, Kompas baseline 46091751531 and Windows capture 46091751587 SUCCESS. No parallel edits were made. The real 50-pair same-question benchmark, independent human scoring and native Windows/phone/WhatsApp acceptance remain open.
+
+
+## 28 November 2026 — run36 S10 and cross-device acceptance status
+
+PR #647 S10 has seven exact-head green checks, but its owner-set first-deploy gate is 29 Nov Chicago time; do not merge/deploy before that gate opens. The canonical production release must still be checked against the exact intended SHA and alias after the gate.
+
+Read-only Supabase aggregation now shows 22 account-session rows (15 active, 7 tombstones) and 28 session-artifact rows across 13 sessions for one owner; the latest update is 9 Nov 2026. This corrects the earlier zero-row observation but does not establish recent sync, a second-device read, installed Windows handoff, mobile behavior or WhatsApp session convergence. Issue #120 remains open for 50 actual same-question Kompas/ChatGPT pairs, independent human 0–4 scorecards and native Windows/WhatsApp/mobile acceptance. The separate Kompas Continuous Voice Delivery automation is disabled; do not duplicate voice/caption work.
