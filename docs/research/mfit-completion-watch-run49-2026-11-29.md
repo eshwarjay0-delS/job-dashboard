@@ -22,7 +22,7 @@ PR [#417](https://github.com/eshwarjay0-delS/job-dashboard/pull/417) is open/Dra
 
 ## Gmail/Poke
 
-PR [#626](https://github.com/eshwarjay0-delS/job-dashboard/pull/626) local-snapshot account-switch guard is Draft/nonmergeable at `98e05b2b1e2c01b15c7fc6220079c0accbfc781`. A prior review reported four green gates; current combined status/run query returned no entries, so checks are not freshly reconfirmed. Current-master restack and exact-head CI/review/protected preview are required. Issue [#429](https://github.com/eshwarjay0-delS/job-dashboard/issues/429) remains open; its 16 Nov evidence reported five rateLimitExceeded errors and one unreadable history page. No OAuth/inbox read. Preserve four-account cap and account/thread/selected-From isolation; Poke workers/scheduler/notifications/sending remain OFF.
+The local-snapshot account-switch guard is already in current master and production source: `src/lib/use-gmail-data.ts` blob SHA `70003d53e271320bf0a8b65eecc90cd7bb94d47c` matches PR #626 head and the last recorded production blob. PR [#626](https://github.com/eshwarjay0-delS/job-dashboard/pull/626) adds regression tests/docs only and remains Draft/nonmergeable. A prior review reported four green gates, but current status/run query returned empty; the remaining test-only diff needs a current-master restack, local tests, exact-head CI and review. Issue [#429](https://github.com/eshwarjay0-delS/job-dashboard/issues/429) remains open; its 16 Nov evidence reported five rateLimitExceeded errors and one unreadable history page. No OAuth/inbox read. Preserve four-account cap and account/thread/selected-From isolation; Poke workers/scheduler/notifications/sending remain OFF.
 
 ## Contract search/crawler
 
