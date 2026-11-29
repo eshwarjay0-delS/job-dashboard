@@ -21,17 +21,17 @@ A current-master branch, `fix/crawler-postgres-fencing-run40-restack`, re-applie
 1. `scripts/tests/crawl-lease-postgres.sql`: applies assertions to a real disposable PostgreSQL database for service-role RPC access, no direct lease-table reads, RLS, token A normal write/retirement, expiry rejection, token B reacquisition, stale A rejection after replacement, B write/retirement, and release.
 2. `.github/workflows/ci.yml`: a crawler-branch-only PostgreSQL 16 job that applies the base schema and lease migration, runs the SQL assertions, and races five pairs of lease-acquisition requests. Each pair must produce exactly one winner and the winner must release.
 
-The workflow and SQL script have been authored, but **the restack's remote CI has not run yet**. This is reviewable test infrastructure, not verified test results. The local container cannot resolve GitHub and has no PostgreSQL client/server or Docker, so no local test/build was possible.
+The PostgreSQL integration job **passed on initial head f3aabbe** in full CI run 46246692079: base schema/migration applied, SQL assertions passed, and five concurrent lease races each had one winner. The full CI lint and Plan/REA schema jobs failed because the Run40 journal/REA entries were missing trailing array commas; corrected on the branch in commits bdd6911758745efad0b6308b33de58cf84423238 and 0bc8ae12aa453406ef2ef2a6febfbf67e3fbe06f. The latest-head rerun is pending. This is not a release. The local container cannot resolve GitHub and has no PostgreSQL client/server or Docker, so no local test/build was possible.
 
 ## Release gates still closed
 
-- Original PR #649 remains DRAFT/non-mergeable; the current-master restack has not yet been opened as a PR.
+- Original PR #649 remains DRAFT/non-mergeable. The current-master restack is open as ready-for-review PR #656 and remains unmerged.
 - Production migration `20261128194000_mfit_crawl_run_lease` is absent and unapplied.
 - Isolated Supabase development-branch creation requires explicit cost confirmation; no branch or cost was incurred.
 - Protected Vercel preview requires the authorized private `KOMPAS_VERCEL_API_TOKEN`; none was supplied.
-- Actual PostgreSQL CI, independent review, rollback evidence, protected preview, production READY + canonical alias, lock-only smoke, and separate manual crawl authorization are all pending. No crawl or portal request was made.
+- Latest-head CI rerun, independent review, rollback evidence, protected preview, production READY + canonical alias, lock-only smoke, and separate manual crawl authorization remain pending. Initial-head PostgreSQL integration passed but does not transfer to latest head. No crawl or portal request was made.
 
-## Remaining owner priorities (unchanged, not falsely closed)
+## Additional Run40 WhatsApp evidence\n\nRead-only iZap diagnosis checked at 2026-11-29T09:19:12.885089Z: `connected=false`, no number, registration disconnected, no live inbound, outbound or history backfill. Targeted Library searches did not find the original 17 Oct 17:28 DOCX, and scoped prior-context retrieval found no matching conversation. These searches are limited, not exhaustive. No message was sent or replayed.\n\n## Remaining owner priorities (unchanged, not falsely closed)
 
 - 17 Oct 17:28 Chicago WhatsApp resume failure: exact source/output DOCX, R2 object/version, webhook correlation, Meta outbound ID and signed receipt are still missing; iZap has no connected number. Do not replay/send.
 - Resume/JD/confirmed-experience: #616 source is live, but the authorized resume/JD/first-person-confirmation bundle and exported DOCX acceptance are missing; no live ATS coverage score.
