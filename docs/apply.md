@@ -230,3 +230,8 @@ Approved current-master crawler fencing PR #657 is exact-head green, including a
 ## 29 November 2026 — Run47 contract feed smoke
 
 A read-only production `GET /api/crawl/jobs?limit=5` returned HTTP 200 with an empty `jobs` array, `work_type=contract`, `freshness_days=14`, clearance excluded and no scan-cap warning. This confirms the public feed currently has no jobs in its freshness window; it does not prove a new crawl ran. The latest recorded crawl remains 10 November. PR #657's lease/migration work remains Draft/nonmergeable pending direct migration/crawl approval, healthy-empty versus parser-failure retirement semantics, independent review, protected preview, isolated Supabase branch cost confirmation and rollback. Manual/on-demand only; no crawl, portal request, migration or database write was performed.
+
+
+## Run48 approval-provenance correction
+
+Earlier Run48 wording called PR #617's location/remote filter approved based on repository/assistant summaries. Scoped prior-context retrieval did not recover direct owner approval; the 28 Nov owner constraint explicitly keeps these filters proposed, manual-only, and not approved to merge/deploy/crawl. Draft restack #661 was closed unmerged, its branch preserved, and #660 closed as duplicate. No crawler code is live. No crawl or portal request occurred.
