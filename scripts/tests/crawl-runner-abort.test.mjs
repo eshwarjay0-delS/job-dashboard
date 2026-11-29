@@ -224,3 +224,75 @@ test('a completion-write error is surfaced after drained work and releases the l
   assert.equal(runner.fromCalls, 2)
   assert.deepEqual(runner.calls.map(call => call.name), ['acquire_mfit_crawl_run_lease', 'release_mfit_crawl_run_lease'])
 })
+
+
+test('server-side write RPCs lock and validate the current lease token and expiry before job mutations (static contract)', () => {
+  const migration = readFileSync(resolve(root, 'supabase/migrations/20261128194000_mfit_crawl_run_lease.sql'), 'utf8')
+  const upsertStart = migration.indexOf('create or replace function public.upsert_mfit_crawl_jobs_with_lease')
+  const retireStart = migration.indexOf('create or replace function public.retire_mfit_crawl_jobs_with_lease')
+  assert.ok(upsertStart >= 0 && retireStart > upsertStart, 'both fenced functions must exist')
+  const upsert = migration.slice(upsertStart, retireStart)
+  const retire = migration.slice(retireStart)
+  for (const sql of [upsert, retire]) {
+    assert.match(sql, /from public\.mfit_crawl_run_leases[\s\S]*for update/i, 'write transaction must lock the shared lease row')
+    assert.match(sql, /v_lease_token is distinct from p_lease_token/i, 'replaced lease tokens must be rejected')
+    assert.match(sql, /v_expires_at <= pg_catalog\.clock_timestamp\(\)/i, 'expired leases must be rejected')
+    assert.match(sql, /raise exception 'Crawler lease invalid, expired, or replaced'/i)
+  }
+  assert.match(upsert, /insert into public\.mfit_crawl_jobs/i)
+  assert.match(retire, /update public\.mfit_crawl_jobs/i)
+  assert.match(migration, /revoke all on function public\.upsert_mfit_crawl_jobs_with_lease\(uuid, jsonb\) from public, anon, authenticated/i)
+  assert.match(migration, /grant execute on function public\.upsert_mfit_crawl_jobs_with_lease\(uuid, jsonb\) to service_role/i)
+  assert.match(migration, /revoke all on function public\.retire_mfit_crawl_jobs_with_lease\(uuid, text, timestamptz\) from public, anon, authenticated/i)
+  assert.match(migration, /grant execute on function public\.retire_mfit_crawl_jobs_with_lease\(uuid, text, timestamptz\) to service_role/i)
+})
+
+test('a lease-fenced upsert rejection is reported and never falls back to direct job-table writes', async () => {
+  const rpcCalls = []
+  const responseByName = {
+    acquire_mfit_crawl_run_lease: { data: true, error: null },
+    upsert_mfit_crawl_jobs_with_lease: { data: null, error: { message: 'Crawler lease invalid, expired, or replaced' } },
+    release_mfit_crawl_run_lease: { data: true, error: null },
+  }
+  const service = {
+    rpc(name, args) {
+      rpcCalls.push({ name, args })
+      const response = responseByName[name]
+      return {
+        abortSignal() { return this },
+        then(resolve, reject) { return Promise.resolve(response).then(resolve, reject) },
+      }
+    },
+    from(table) {
+      assert.equal(table, 'mfit_crawl_runs')
+      return {
+        insert() { return { select() { return { single: async () => ({ data: { id: 'run-fence' }, error: null }) } } } },
+        update() { return { eq() { return this }, then(resolve, reject) { return Promise.resolve({ error: null }).then(resolve, reject) } } },
+      }
+    },
+  }
+  const fakeFetch = async () => ({ ok: true, text: async () => 'synthetic listing' })
+  const collect = loadTS('src/lib/crawl/collect.ts', {}, { fetch: fakeFetch })
+  const adapter = {
+    portal: 'synthetic-stale-fence', firm: 'Synthetic',
+    listUrls: ['https://jobs.example.test/list'],
+    parseList: () => [{ title: 'Contract Security Analyst', url: 'https://jobs.example.test/role/1' }],
+  }
+  const { runCrawl } = loadTS('src/lib/crawl/runner.ts', {
+    '@/lib/supabase/service': { createServiceClient: () => service },
+    './adapters': { ADAPTERS: [adapter] },
+    './classify': { classifyWorkType: () => 'contract', normalizeDate: () => null },
+    './collect': collect,
+    './text': { scrubContacts: text => text },
+  }, { fetch: fakeFetch })
+  const results = await runCrawl()
+  assert.match(results[0].error, /upsert: Crawler lease invalid, expired, or replaced/)
+  assert.deepEqual(rpcCalls.map(call => call.name), [
+    'acquire_mfit_crawl_run_lease',
+    'upsert_mfit_crawl_jobs_with_lease',
+    'release_mfit_crawl_run_lease',
+  ])
+  assert.equal(rpcCalls[1].args.p_lease_token, rpcCalls[0].args.p_lease_token)
+  const runnerSource = readFileSync(resolve(root, 'src/lib/crawl/runner.ts'), 'utf8')
+  assert.doesNotMatch(runnerSource, /\.from\(["']mfit_crawl_jobs["']\)\.(?:upsert|update)/)
+})
