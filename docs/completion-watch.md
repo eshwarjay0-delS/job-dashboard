@@ -1524,3 +1524,11 @@ Scoped prior-context retrieval did **not** recover direct owner approval for PR 
 - **Execution:** local clone failed DNS resolution for github.com; no local tests/build/device acceptance. Remote source review is available.
   
 **Continue:** review exact-head remote CI for #665 and merge only if green and independently reviewed. Then resume #417; WhatsApp requires the correct Meta connection and original correlated artifacts before replay.
+
+
+## 29 November 2026 21:30 UTC — Run51 REA TypeScript correction
+
+- **PR #665 validation:** exact-head full CI 46309600658 failed at `src/lib/rea-register.ts(10,1745)` with TS2322. The REA step-status type omitted the existing `Implemented, verification pending` value used by the Run50 record. Regression 46309600653 and Kompas baseline 46309600572 passed; schema 46309600666 passed.
+- **Correction proposed on #665:** add the existing literal to `ReaSession.steps[].status` and assert every REA step uses an explicit allowed status. This is type/test/documentation only; Gmail runtime is unchanged. New remote checks must run on the exact updated head. No local test/build, review, merge or deployment yet.
+- **WhatsApp:** the 17 Oct 17:28 Chicago incident remains unverified. Correct Meta number is disconnected/unavailable; original/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt are missing. No replay/send. Durable same-account selection and route hard-hold are still unresolved; source changes are blocked by lack of compliant checkout and installed Next.js 16.3.8 docs.
+- **Next:** wait for exact-head remote gates on #665 and independent review. Then continue approved WhatsApp hard-hold route work when checkout/docs are available. Preserve all prior approval boundaries.
