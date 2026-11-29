@@ -10,14 +10,27 @@ BEGIN
   END IF;
   IF pg_catalog.has_function_privilege('anon', 'public.acquire_mfit_crawl_run_lease(uuid)', 'EXECUTE')
      OR pg_catalog.has_function_privilege('authenticated', 'public.acquire_mfit_crawl_run_lease(uuid)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon', 'public.release_mfit_crawl_run_lease(uuid)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('authenticated', 'public.release_mfit_crawl_run_lease(uuid)', 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'public.upsert_mfit_crawl_jobs_with_lease(uuid,jsonb)', 'EXECUTE')
-     OR pg_catalog.has_function_privilege('authenticated', 'public.upsert_mfit_crawl_jobs_with_lease(uuid,jsonb)', 'EXECUTE') THEN
+     OR pg_catalog.has_function_privilege('authenticated', 'public.upsert_mfit_crawl_jobs_with_lease(uuid,jsonb)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon', 'public.retire_mfit_crawl_jobs_with_lease(uuid,text,timestamptz)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('authenticated', 'public.retire_mfit_crawl_jobs_with_lease(uuid,text,timestamptz)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon/authenticated unexpectedly have lease RPC access';
   END IF;
   IF pg_catalog.has_table_privilege('service_role', 'public.mfit_crawl_run_leases', 'SELECT')
      OR pg_catalog.has_table_privilege('anon', 'public.mfit_crawl_run_leases', 'SELECT')
-     OR pg_catalog.has_table_privilege('authenticated', 'public.mfit_crawl_run_leases', 'SELECT') THEN
-    RAISE EXCEPTION 'lease table must not be directly readable';
+     OR pg_catalog.has_table_privilege('authenticated', 'public.mfit_crawl_run_leases', 'SELECT')
+     OR pg_catalog.has_table_privilege('service_role', 'public.mfit_crawl_run_leases', 'INSERT')
+     OR pg_catalog.has_table_privilege('anon', 'public.mfit_crawl_run_leases', 'INSERT')
+     OR pg_catalog.has_table_privilege('authenticated', 'public.mfit_crawl_run_leases', 'INSERT')
+     OR pg_catalog.has_table_privilege('service_role', 'public.mfit_crawl_run_leases', 'UPDATE')
+     OR pg_catalog.has_table_privilege('anon', 'public.mfit_crawl_run_leases', 'UPDATE')
+     OR pg_catalog.has_table_privilege('authenticated', 'public.mfit_crawl_run_leases', 'UPDATE')
+     OR pg_catalog.has_table_privilege('service_role', 'public.mfit_crawl_run_leases', 'DELETE')
+     OR pg_catalog.has_table_privilege('anon', 'public.mfit_crawl_run_leases', 'DELETE')
+     OR pg_catalog.has_table_privilege('authenticated', 'public.mfit_crawl_run_leases', 'DELETE') THEN
+    RAISE EXCEPTION 'lease table must not be directly readable or writable';
   END IF;
   IF NOT (SELECT relrowsecurity FROM pg_catalog.pg_class WHERE oid = 'public.mfit_crawl_run_leases'::regclass) THEN
     RAISE EXCEPTION 'lease table RLS is not enabled';
