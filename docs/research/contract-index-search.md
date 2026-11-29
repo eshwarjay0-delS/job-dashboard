@@ -19,3 +19,11 @@ The owner approved an inclusive contract-job search across the MarketFit crawler
 ## Verification and limits
 
 The focused regression covers broad multi-word matching, description inclusion, technical punctuation, delimiter removal, deduplication and the term cap. The 32 focused crawler/search checks and 37 checks including Plan & Vision and REA passed; TypeScript, scoped lint and production build passed. Implementation commit `3e2cbd35ed5fed89163c3dc5712d8996e17eb8ee` reported Vercel success.\n\nRead-only production acceptance on 22 October returned contract records last seen at 11:00 UTC that day from eTeam and Kforce. A `q=quantum` query returned an `IT Business Analyst` record because its description contains `Post-Quantum Cryptography`; the title contains no `quantum`. That directly verifies fresh indexed data and description-field retrieval. It does not prove every vendor portal is covered, and the authenticated Apply-page render remains separate.
+
+
+## 29 November 2026 — server-side location/remote filter restack
+
+The approved PR #617 was safely restacked onto current master as code commit 18afae0143297e1ec48d0aa887e7802d00aac37e on branch fix/apply-crawler-location-remote-restack-run44-20261129. All five code/test files were verified byte-for-byte unchanged between current master and PR #617's base before copying the branch versions. The crawler API now applies bounded, sanitized location terms and the remote-only condition before the bounded index scan. Apply sends those parameters and removes post-filtering of the limited crawler results; the live aggregator results still use client-side location/remote filtering. Regression tests cover location-term normalization/capping and server-side filtering.
+
+
+This is source implementation, not local test execution. The old PR's green gates are not transferred to the restack; exact-head CI is pending. No protected preview, public API smoke, live crawl, portal request, DB mutation, application submission or production deployment occurred. Keep the crawler manual/on-demand and release-gated.
