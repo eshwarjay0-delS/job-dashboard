@@ -62,6 +62,6 @@ export function planImage(plan: ProductPlan): string {
  * Production alias remains READY at SHA 3400742ba97d2cbc68e2df3e1795ce5c76d9a147; current direct route GETs could not be read, and no 24h runtime error clusters were returned.
  * WhatsApp 17 Oct 17:28 Chicago: iZap business has zero linked numbers/disconnected; resume search on 17 Oct returned zero; exact source/output DOCX and signed Meta/R2 evidence not found in targeted partial search. No replay.
  * #417 final-DOCX score-only Gemini feedback is directly approved, but exact-head has three checks only, no full CI/baseline, and no authorized bundle/credential/DOCX. Auto-correction/re-export/recheck remains unapproved.
- * Gmail #626 local-snapshot race remains Draft/nonmergeable; current checks not freshly visible. Poke workers/scheduler/notifications/sending OFF. Crawler filters #617 remain proposed; #657/#658/#653 Draft/nonmergeable. Kompas #647 S10 remains owner-held; real 50-pair/human/native acceptance open.
+ * Gmail local-snapshot account-switch guard is already live: master/production source blob `70003d53e271320bf0a8b65eecc90cd7bb94d47c`. PR #626 is test/docs-only, Draft/nonmergeable; current checks not freshly visible. Poke workers/scheduler/notifications/sending OFF. Crawler filters #617 remain proposed; #657/#658/#653 Draft/nonmergeable. Kompas #647 S10 remains owner-held; real 50-pair/human/native acceptance open.
  * Local code execution is blocked by missing checkout/dependencies/Next docs and github.com DNS. No code/tests/build/deploy/device actions.
  */
