@@ -1,3 +1,7 @@
+## 29 November 2026 18:40 UTC — Run48 PR #661 update
+
+The approved #617 location/remote filter restack is open as Draft PR #661 (`fix/apply-crawler-location-remote-restack-run48-20261129`) on master after Run47 documentation merge. It includes all five implementation/test files. PR #660's six exact-head checks were green; #661 requires fresh exact-head CI. Source review gaps are unchanged: literal remote label matching and source-pattern-only tests. Protected preview, independent review, API smoke, rollback and local execution remain absent. No merge/deploy/crawl/portal request/DB mutation.
+
 ## 29 November 2026 18:34 UTC — Run48 continuation after Run47 merge
 
 **Continue:** restack the approved location/remote contract-crawler filters from #660 onto the latest master, keep it Draft, and validate the exact new PR head. Do not merge or deploy without the protected preview and release evidence.
