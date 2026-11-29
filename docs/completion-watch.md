@@ -1,3 +1,19 @@
+## 29 November 2026 05:29 UTC — Run38 exact-head continuation
+
+**Continue:** review the approved swipe-refinement no-baseline slice (#653), then finish the manual crawler reliability gates (#649). Remote evidence is refreshed; the local checkout/preview walls remain.
+
+- **Master/production:** master `50e6eba7b75ddf28a67cf87a6895795e7c74c5e7`. Production deployment `dpl_8j7tKfUvAVRXJsqHrXZvK3v13Aky` is READY at `3400742ba97d2cbc68e2df3e1795ce5c76d9a147`; independent `job-dashboard-fawn.vercel.app` alias lookup agrees. Master is nine documentation commits ahead, not a runtime release.
+- **#653 approved WhatsApp safety:** exact head `857de9be9cf74e7fcb7afa1c572d74bb3ad3dafc`, all five gates SUCCESS (full CI 46217035156; WhatsApp recovery 46217035187; confirmed-skill 46217035115; Plan/REA 46217035128; Kompas baseline 46217035127). Failure branches are text-only; no baseline/partial resend. Exact-head preview lookup returned zero. Keep DRAFT; protected preview requires private `KOMPAS_VERCEL_API_TOKEN`. No merge, deployment, real send or replay.
+- **#649 approved crawler reliability:** exact head `1f17924d86871576d3ebde5169aabbac430f48bb`. Full CI 46229051210 is IN_PROGRESS; crawler freshness 46229051265, manual-only 46229051264, Plan/REA 46229051199, Kompas baseline 46229051247 and confirmed-skill 46229051190 SUCCESS. Current source includes 300-second POST route, 15-minute service-only lease, token/expiry-checked write RPCs, abort-aware fetch/storage and bounded drain/quarantine. Migration `20261128194000_mfit_crawl_run_lease.sql` is not applied; no protected preview. Tests are remote, including source-contract/mocked stale-token checks, not PostgreSQL concurrency integration. No crawl or DB mutation.
+- **#650 documentation PR:** before this run, head `d34c3e35e51d1af61c361ae8a100d10d94e92c57` had full CI, Plan/REA, baseline and confirmed-skill SUCCESS. This new evidence update changes its head; those results do not transfer.
+- **Incident/resume:** 17 Oct 17:28 Chicago WhatsApp failure remains unverified; source/output DOCX, R2 version, webhook correlation, Meta ID and signed receipt are missing. No replay. #411's uploaded-original timeout send is not approved. #466 stale/nonmergeable; #616 confirmed-skill alignment is live but no real DOCX match acceptance.
+- **Gmail/mobile:** #646 account-switch guard is live; #474 stale/nonmergeable; #387's remaining diff removes that guard. Four accounts max, account/thread/selected-From isolation. OAuth/two-inbox/phone acceptance missing; Poke workers/scheduler/notifications/sending stay off.
+- **Apply/crawler filters:** #651 location/remote semantics are unapproved; #617 stale. Manual-only policy remains.
+- **Kompas:** #647 S10 remains held until 29 Nov Chicago time; seven green checks but nonmergeable, no deployment. S9 real-model verification requires authorized private token. #120/#168 remain open for 50 real paired answers, human grading and native device acceptance; #179 AI Answer failures, #192 UAC loop, #193 Chrome handoff, #147 refresh-token and #148 session convergence remain unverified. No authenticated native E2E.
+- **Execution wall:** no local checkout/dependencies/Next.js 16.3.8 docs; GitHub DNS fails in the runtime. Protected preview credential is unavailable. No local code test/build, deploy, crawl, model, OAuth, email/WhatsApp action, R2/DB mutation or device test.
+
+Research: `docs/research/mfit-completion-watch-run38-2026-11-29.md`.
+
 ## 29 November 2026 03:21 UTC — Run37 exact-head continuation
 
 ### Run37 Plan & Vision CI update — 29 Nov 2026 03:26 UTC
