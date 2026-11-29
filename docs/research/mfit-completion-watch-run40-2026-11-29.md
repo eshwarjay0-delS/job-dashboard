@@ -16,7 +16,7 @@ The current PR #649 runner passes the lease UUID to server-side upsert and retir
 
 ## Run40 implementation
 
-A current-master branch, `fix/crawler-postgres-fencing-run40-restack`, re-applies the reviewed runner, collector, routes, migration, and source tests, and adds:
+A current-master branch, `fix/crawler-postgres-fencing-run40-restack`, re-applies the reviewed runner, collector, routes, migration, and source tests, and adds the reviewable draft [PR #656](https://github.com/eshwarjay0-delS/job-dashboard/pull/656) (initial head `d2f45683a9ed0586b33333b7f3d358fd15f87b6e):
 
 1. `scripts/tests/crawl-lease-postgres.sql`: applies assertions to a real disposable PostgreSQL database for service-role RPC access, no direct lease-table reads, RLS, token A normal write/retirement, expiry rejection, token B reacquisition, stale A rejection after replacement, B write/retirement, and release.
 2. `.github/workflows/ci.yml`: a crawler-branch-only PostgreSQL 16 job that applies the base schema and lease migration, runs the SQL assertions, and races five pairs of lease-acquisition requests. Each pair must produce exactly one winner and the winner must release.
