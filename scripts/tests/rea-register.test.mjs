@@ -6,7 +6,8 @@ import path from 'node:path'
 const root=path.resolve(import.meta.dirname,'../..')
 test('each REA session retains source, ordered findings, boundaries and next action',()=>{
  assert.equal(new Set(REA_SESSIONS.map(s=>s.id)).size,REA_SESSIONS.length)
- for(const s of REA_SESSIONS){assert.ok(s.request&&s.limits&&s.next&&s.sources.length&&s.steps.length);for(const step of s.steps)assert.ok(step.label&&step.finding&&step.evidence);for(const source of s.sources)if(source.path){
+ const allowedStepStatuses=new Set(['Observed','Implemented','Implemented, verification pending','Tested','Pending','Blocked'])
+for(const s of REA_SESSIONS){assert.ok(s.request&&s.limits&&s.next&&s.sources.length&&s.steps.length);for(const step of s.steps){assert.ok(step.label&&step.finding&&step.evidence);assert.ok(allowedStepStatuses.has(step.status),`${s.id}: unsupported REA step status ${step.status}`)}for(const source of s.sources)if(source.path){
   if(source.path.startsWith("origin/")){
     const remote=/^origin\/([A-Za-z0-9._/-]+):([A-Za-z0-9._/-]+)$/.exec(source.path)
     assert.ok(remote&&!remote[1].split("/").includes("..")&&!remote[2].split("/").includes(".."),source.path)
