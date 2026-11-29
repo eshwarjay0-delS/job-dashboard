@@ -1428,3 +1428,7 @@ Issue #623 is now **closed as completed** after checking the exact live source/t
 ## Run42 parser restack — PR #628 superseded
 
 PR #628 was closed as superseded (comment `7254975129`) after its approved parser/test changes were preserved in clean current-master PR #658. The final branch commit after the prior ledger was `dac270dc94ffca5e6ba6c45392d891bba4564fdb`; later docs-only commits may have triggered CI. The current #658 head/checks must be read fresh. No runtime code changed in the closure, and no WhatsApp send/replay or production deployment occurred.
+
+## 29 November 2026 — Read-only WhatsApp incident connection check
+
+iZap read-only status now confirms the blocker: the single business has **zero WhatsApp numbers**. Connection status is `connected=false`, registration `disconnected/status_none`, inbound webhook `never`, history sync `never`, outbound sending `never`, and no last error. The only next step returned is Meta Embedded Signup via `connect_whatsapp_number`. The 17 Oct 17:28 Chicago resume-tailor failure cannot be correlated/recovered from iZap until the owner connects a number or provides the original source/output DOCX, R2 object/version, webhook correlation, Meta ID and signed receipt. No outbound message, replay, support contact or configuration change was performed.
