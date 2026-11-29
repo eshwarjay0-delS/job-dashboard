@@ -129,3 +129,8 @@ The current production WhatsApp acceptance helper has a 70% raw job-post shortfa
 ## 29 November 2026 — Run48 score-only review status
 
 Approved first-stage PR #417 remains Draft at head `3ef8e54cc5e799cb7fbcc60c6a4c2e9b0963255d`, based on stale commit `83270aa99c8fde1b6832f9c99351a8fddb937844`. Its diagnostic, WhatsApp recovery and Plan/REA checks are green; full CI and Kompas baseline were not run on this head. The first stage may score/diagnose the actual final DOCX and identify missing canonical JD terms; automated correction/re-export/recheck is not approved. No authorized resume/JD/explicit-confirmation bundle, Gemini credential or exported DOCX bytes are available, and local checkout/DNS prevents local execution. No model call, DOCX export or live score was performed.
+
+
+## Run48 — approved score-only slice remains blocked
+
+PR #417 is the approved first stage for Gemini score/feedback on the final DOCX, but remains Draft on stale base with only three green checks; full CI and Kompas baseline are missing. No authorized resume/JD/confirmed-experience bundle, Gemini credential, or exported DOCX is available. Automated correction/re-export/recheck is not approved. No model call, DOCX export, live score or delivery occurred.
