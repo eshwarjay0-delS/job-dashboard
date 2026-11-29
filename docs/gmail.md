@@ -239,3 +239,8 @@ The four-connected-inbox maximum is owner-confirmed. Account identity, receiving
 The four-account account-scoped digest and normal-flow mobile navigation slice from the 6f3cdcb backlog commit is in production SHA 593dff. The four-account ceiling remains owner-approved. Each inbox retains its own identity, selected-From, reconnect and thread context. Proactive Poke workers, scheduler, notifications and automatic sending remain disabled.
 
 PR #577's account-scoped interview-board anchors remain a separate open draft; its earlier full CI failed on stale-base shared lint and it still needs a current-master restack, exact-head full CI, protected preview and two-inbox/narrow-phone acceptance. No Gmail OAuth, mailbox read, draft/send action or device test was performed.
+
+
+## 29 November 2026 — Run40
+
+PR #650 documentation/evidence merge d790f19 is not live in the admin Plan & Vision UI: Vercel's exact deployment was canceled by the ignored-build step and production remains on runtime SHA 3400742. Gmail PR #646's account-switch guard is in the live source. PR #474 remains stale and nonmergeable (18 ahead/116 behind), #576 closed unmerged, and #580 owner-tap gated. Four-account max, per-inbox/thread/selected-From identity and normal-flow mobile nav are preserved. OAuth, two-inbox collision, reconnect and narrow-phone acceptance remain open. Proactive Poke worker, scheduler, notifications and sending stay disabled.
