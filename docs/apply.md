@@ -235,3 +235,8 @@ A read-only production `GET /api/crawl/jobs?limit=5` returned HTTP 200 with an e
 ## 29 November 2026 — Run48 approved location/remote-filter restack
 
 The approved server-side location/remote filter follow-up from #617 was restacked code-only from PR #660 onto the post-Run47 master after verifying the five code/test file blobs were unchanged on master since #660's base. The new branch preserves the bounded crawler scan and manual-only behavior. PR #660's exact head has six remote CI gates SUCCESS; this restack still needs its own exact-head CI and review. Source review notes that remote-only currently matches the literal word “remote” in the location column and the tests are source-pattern assertions, so synonym semantics/query behavior need protected-preview or integration evidence. No live crawl, portal request, DB mutation or production deployment occurred.
+
+
+## Run48 — PR #661 restack and review
+
+The approved location/remote-filter follow-up from #617 is restacked in Draft PR #661 on current master. It carries the three implementation files plus the two regression files unchanged from #660 after verifying no intervening changes in those five paths. The new exact-head CI is pending. Source review: remote-only matches only a literal “remote” location; ANDed location tokens and source-pattern tests need behavioral evidence in a protected preview. Keep manual/on-demand; no crawl, DB mutation, or deployment.
