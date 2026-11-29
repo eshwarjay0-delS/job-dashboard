@@ -1,10 +1,10 @@
 # MFit Completion Watch — Run41 (29 November 2026)
 
-Audit window: 2026-11-29 03:31–03:39 America/Chicago (09:31–09:39 UTC).
+Audit window: 2026-11-29 03:31–03:55 America/Chicago (09:31–09:55 UTC).
 
 ## Continue
 
-**Continue: complete the approved manual crawler lease-fencing restack #657 after correcting its exact-head type error; do not merge or deploy until current-head CI, review, preview, rollback and database-cost gates are satisfied.**
+**Continue: finish exact-head validation and review for approved manual crawler lease-fencing PR #657; do not merge or deploy until independent review, protected preview, rollback and database-cost gates are satisfied.**
 
 ## Production and master
 
@@ -13,13 +13,13 @@ Audit window: 2026-11-29 03:31–03:39 America/Chicago (09:31–09:39 UTC).
 
 ## Crawler PR #657 — exact evidence and correction
 
-- Current branch `fix/crawler-postgres-fencing-run40-ci-retrigger` latest commit `3489f7029c7971bdba17a380cb853611934e82ac`. PR #657 is open and unmerged.
-- Exact latest branch head `3489f7029c7971bdba17a380cb853611934e82ac` has all six focused/full gates SUCCESS: Plan/REA `46248350304`, manual-only `46248350323`, Kompas baseline `46248350282`, crawler freshness `46248350278`, confirmed-skill `46248350277`, and full CI `46248350283`.
-- PostgreSQL integration in full CI `46248350283` SUCCESS on exact head: base schema and lease migration applied in disposable PostgreSQL, SQL fencing assertions passed, and five concurrent acquisition races each produced exactly one winner. Full lint/type-check/build/audit job is SUCCESS; build and bundle-size check passed.
-- Historical full CI `46247149233` on head `76f1d204f53de3d8c06bb2a2414d2bab671ffb10` failed at TypeScript with `src/lib/rea-register.ts` state union mismatch. Corrected to valid `Blocked` state in commit `0956501d9aa9dc81d8b40800adfcfa5d828263b`; line-break correction is `3489f7029c7971bdba17a380cb853611934e82ac`. The corrected exact head now validates.
+- Current branch `fix/crawler-postgres-fencing-run40-ci-retrigger` latest commit `a7882f16864b91df207cbbe2bb6ba4a416acb06d`. PR #657 is open and unmerged.
+- Latest head `a7882f16864b91df207cbbe2bb6ba4a416acb06d` has five focused gates SUCCESS: Plan/REA `46249343991`, manual-only `46249343986`, Kompas baseline `46249344004`, crawler freshness `46249344005`, confirmed-skill `46249343995`. Full CI `46249343996` is still IN PROGRESS; lint and type-check plus earlier regressions are green, with migration-asset closure still running.
+- PostgreSQL integration job `141303747038` in full CI `46249343996` SUCCESS on exact head: base schema and lease migration applied in disposable PostgreSQL, SQL fencing assertions passed, and five concurrent acquisition races each produced exactly one winner. Test-only commit `a7882f1` expands direct-privilege coverage to anon/authenticated EXECUTE on release/retire and direct SELECT/INSERT/UPDATE/DELETE checks for service_role/anon/authenticated on the lease table. Previous full CI `46248350283` on head `3489f702` was SUCCESS.
+- Historical full CI `46247149233` on head `76f1d204` failed at TypeScript with `src/lib/rea-register.ts` state union mismatch. Corrected to valid `Blocked` state in commit `0956501d9aa9dc81d8b40800adfcfa5d828263b`; line-break correction is `3489f7029c7971bdba17a380cb853611934e82ac`. Exact current head is validating the privilege-test addition.
 - This is still unmerged and not production. PostgreSQL is disposable CI only; no production lease migration, crawl, portal request, or Supabase branch was made. Independent review, protected preview, explicit cost confirmation and rollback evidence remain closed.
 - Approved location/remote server-side filter PR #636 head `d3b4d899249e0b4cca282dedecf05f0fe8b354c2` is 12 ahead/55 behind current master and has no exact-head checks. It also changes `src/app/api/crawl/jobs/route.ts`, which #657 changes. Do not restack/merge #636 until #657 is sequenced; preserve the approved filter scope and avoid conflicting route edits.
-- Review comment `6102302800` is not approval. It asks for missing privilege regression assertions: anon/authenticated EXECUTE on release/retire and direct INSERT/UPDATE/DELETE on the lease table. Migration currently revokes all direct lease-table privileges and grants the RPCs only to service_role.
+- Review comment `6102302800` is not approval; its requested privilege assertions were added in `a7882f1` and passed the exact-head PostgreSQL integration job. Independent review is still missing.
 - No production migration, Supabase branch, crawl, portal request or protected preview. Unblockers: current-head Actions evidence, independent review, protected preview token, explicit isolated-branch cost confirmation, rollback evidence and separate manual-crawl authorization.
 
 ## Other approved work verified
