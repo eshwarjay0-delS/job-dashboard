@@ -1425,3 +1425,10 @@ The [ship] production build for merged Gmail PR #646 (deployment dpl_HbCneuBY2Bd
 - PR #658 head `e954066003faa791d603adaec5ba8b751e376f55` and PR #657 head `a7882f16864b91df207cbbe2bb6ba4a416acb06d` are unchanged, but both now report `mergeable=false` / `mergeable_state=dirty` against master. Their base is still `d790f19c941bca495d164018eb578b07ea941c03`; overlapping documentation files changed on master during Run43, so a safe restack/conflict resolution is required. Do not merge or force-rebase from remote.
 - **Exact wall:** no compliant local checkout/dependencies/Next.js 16.3.8 docs or code execution. The approved code-only restack and fresh exact-head CI cannot be done safely here. This is newly discovered; do not repeat the earlier “mergeable” status.
 - Automation coordination: MFit Completion Watch is enabled; MFit Safe Merge Gate and Kompas Continuous Voice Delivery are disabled; no active Bible-Keeper audit was found. No duplicate voice work started.
+
+
+## 29 November 2026 15:06 UTC — Run43 Gmail PR #474 account-isolation regression review
+
+- PR #474 head `56ba9341479854e3e3b8f59dc99814226721209b`, base `2da44026c0ab58ab2966b9371992efaf93427de4`, remains DRAFT, stale and `mergeable_state=dirty`. Its three remote checks (lint/typecheck/build, schema, Kompas baseline) pass, but these do not clear the source regression or the stale base.
+- The branch's `src/app/dashboard/sidebar-nav.tsx` contains neither `resetGmailDataForAccountSwitch` nor `refreshGmailDataForCurrentAccount`; current master has both guard calls around the account switch (line 320). This would reintroduce the cross-account stale-snapshot race closed by #623. Comment-only review `6103446162` was posted; do not merge #474 as-is. A clean restack must preserve #646/#623 guard behavior and account/thread/selected-From isolation.
+- No Gmail OAuth, inbox read, send, reconnect or phone acceptance. Poke worker/scheduler/notifications/sending remain OFF.
