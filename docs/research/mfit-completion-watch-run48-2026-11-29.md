@@ -36,3 +36,8 @@ Checked: 29 November 2026, 18:34 UTC.
 ## Next
 
 After opening the restack PR, inspect exact-head CI and preserve the source-review gaps. Do not merge/deploy without a protected preview and release evidence. Then continue the approved score-only #417 slice only after the source bundle/credential and a compliant checkout are available. No completion claim.
+
+
+## Run48 PR update
+
+The code/test restack is now open as Draft PR #661 on branch `fix/apply-crawler-location-remote-restack-run48-20261129`, based on `8e9a4620e90fc3ccfde6fdd17ac816d92373d7fd`. It contains the five approved source/test files from #660; exact-head CI is pending. No merge, preview, deployment, crawl or DB write.
