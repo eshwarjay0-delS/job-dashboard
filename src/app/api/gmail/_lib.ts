@@ -7,6 +7,7 @@ import { getGoogleWorkspaceAccessToken, listGoogleWorkspaceAccounts } from "@/li
 import { loadWorkspaceAccounts, snapshotThreads } from "@/lib/gmailSnapshot"
 import { classifyEmail, type EmailCategory } from "@/lib/email-classifier"
 import { limitGmailAccounts, enabledGmailAccounts } from "@/lib/mail-digest"
+import { parseRetryAfterSeconds } from "@/lib/gmail-retry-after"
 import type { Mail, Stage, App, Interview } from "@/app/dashboard/_suite/sample"
 
 import { emailAddress, authoredText, submissionEvidence, calendarEvidence, linkReferencedThreads, type CalendarEvidence } from "@/lib/application-evidence"
@@ -50,18 +51,52 @@ async function gmailGet(path: string, accessToken: string): Promise<unknown> {
     // tells us (and the user) exactly what to fix.
     let detail = ""
     let rateLimited = false
+    // Google's per-user-per-minute limit normally arrives as 403
+    // userRateLimitExceeded (daily quota: quotaExceeded), not the
+    // rateLimitExceeded reason this used to recognise alone. A 429 is a
+    // rate limit whatever reason it carries.
+    let retryAfterSec: number | null = parseRetryAfterSeconds(res.headers.get("Retry-After"))
+    if (retryAfterSec !== null) retryAfterSec = Math.min(Math.max(retryAfterSec, 1), 3600)
     try {
       const body = await res.json()
       const err = body?.error
       const reason = err?.errors?.[0]?.reason || ""
-      if (reason === "rateLimitExceeded") rateLimited = true
+      if (reason === "rateLimitExceeded" || reason === "userRateLimitExceeded" || reason === "quotaExceeded") rateLimited = true
       const msg = (err?.message || "").slice(0, 180)
       detail = [reason, msg].filter(Boolean).join(": ")
     } catch { /* ignore */ }
+    if (res.status === 429) rateLimited = true
+    // Google usually sends no Retry-After header with its per-user limit;
+    // hold a minute by default so callers have a concrete backoff.
+    if (rateLimited && retryAfterSec === null) retryAfterSec = 60
     // RATE_LIMIT: prefix lets callers give "wait and refresh" guidance instead of "reconnect".
-    throw new Error(`${rateLimited ? "RATE_LIMIT: " : ""}Gmail API ${res.status}${detail ? ` — ${detail}` : ""}`)
+    // retryAfterSec rides on the error so routes can answer 429 with a real
+    // Retry-After header instead of a hardcoded guess. No long sleep happens
+    // inside a serverless handler: the client and the sync gate hold instead.
+    const thrown = new Error(`${rateLimited ? "RATE_LIMIT: " : ""}Gmail API ${res.status}${detail ? ` — ${detail}` : ""}`)
+    if (retryAfterSec !== null) (thrown as Error & { retryAfterSec?: number }).retryAfterSec = retryAfterSec
+    throw thrown
   }
   return res.json()
+}
+
+/** Read the backoff a Gmail error carries, if any. Returns null for other errors. */
+export function errorRetryAfterSec(err: unknown): number | null {
+  const v = (err as { retryAfterSec?: unknown } | null)?.retryAfterSec
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.ceil(v) : null
+}
+
+/**
+ * The honest answer when a section read had no kept copy and the fetch came
+ * back throttled: say so instead of reporting an empty section. Returns the
+ * throttle reason, or null when the read is usable — a kept copy served,
+ * threads found, or no throttle reported. Routes whose UI keeps its previous
+ * data on ok:false use this so a throttled empty read never overwrites the
+ * saved copy on screen with nothing.
+ */
+export function throttledEmptyReason(read: { kept?: boolean; threads: ClassifiedThread[]; issues: AccountIssue[] }): string | null {
+  if (read.kept || read.threads.length > 0 || read.issues.length === 0) return null
+  return read.issues.map(i => i.reason).join(" ") || "Google is throttling requests right now — wait a couple of minutes, then refresh. Nothing is broken."
 }
 
 interface GmailPart { filename?: string; mimeType?: string; body?: { data?: string; attachmentId?: string }; parts?: GmailPart[] }
@@ -166,6 +201,8 @@ export interface ClassifiedThread {
 export interface AccountIssue {
   account: string
   reason: string
+  /** Seconds Google asked us to wait, when the failure was a rate limit. Callers hold instead of retrying. */
+  retryAfterSec?: number
 }
 
 const BASE_QUERY = '(interview OR screening OR recruiter OR "right to represent" OR RTR OR "rate confirmation" OR "profile submitted" OR "submitted your profile" OR "application received" OR "Teams meeting" OR "meet.google.com" OR "zoom.us" OR filename:ics OR subject:invitation OR subject:offer OR subject:position OR subject:role OR (has:attachment (resume OR CV OR profile)))'
@@ -306,8 +343,8 @@ async function fetchAccountThreads(
   query: string,
   max: number,
   paging?: { token?: string },
- ): Promise<ClassifiedThread[] & { partial?: boolean; nextPageToken?: string; failed?: number }> {
-  const out: ClassifiedThread[] & { partial?: boolean; nextPageToken?: string; failed?: number } = []
+ ): Promise<ClassifiedThread[] & { partial?: boolean; nextPageToken?: string; failed?: number; rateLimited?: boolean; retryAfterSec?: number }> {
+  const out: ClassifiedThread[] & { partial?: boolean; nextPageToken?: string; failed?: number; rateLimited?: boolean; retryAfterSec?: number } = []
   const stubs: Array<{ id: string }> = []
   let pageToken = paging?.token || ""
   do {
@@ -316,6 +353,11 @@ async function fetchAccountThreads(
     pageToken = search.nextPageToken || ""
   } while (!paging && pageToken && stubs.length < max)
   let failed = 0
+  // A throttled thread fetch is not just "a failure": the per-thread errors
+  // are swallowed by allSettled, so the rate-limit signal would otherwise
+  // vanish here and the caller would report a generic "Gmail search failed".
+  // Keep the first one so callers can answer 429 with a real Retry-After.
+  let rateLimit: { retryAfterSec: number } | null = null
   if (stubs.length === 0) return out
 
   // Small batches with a breather — a fresh Cloud project gets throttled fast.
@@ -332,7 +374,14 @@ async function fetchAccountThreads(
       ),
     )
     for (const r of results) {
-      if (r.status !== "fulfilled") { failed++; continue }
+      if (r.status !== "fulfilled") {
+        failed++
+        if (!rateLimit) {
+          const msg = r.reason instanceof Error ? r.reason.message : String(r.reason ?? "")
+          if (msg.includes("RATE_LIMIT:")) rateLimit = { retryAfterSec: errorRetryAfterSec(r.reason) ?? 60 }
+        }
+        continue
+      }
       const thread = r.value as { id: string; messages: GmailMessage[] }
       if (!thread.messages?.length) continue
 
@@ -372,6 +421,8 @@ async function fetchAccountThreads(
   out.partial = !!pageToken || failed > 0
   out.nextPageToken = pageToken || undefined
   out.failed = failed
+  out.rateLimited = !!rateLimit
+  if (rateLimit) out.retryAfterSec = rateLimit.retryAfterSec
   return out
 }
 
@@ -385,7 +436,17 @@ export async function scanApplicationHistory(ctx: AuthContext, account: string, 
   const after = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10).replace(/-/g, "/")
   const progressQuery = '("submitted your profile" OR "profile submitted" OR "shared your profile" OR "forwarded your resume" OR "submitted to client" OR filename:ics OR "client interview")'
   const threads = await fetchAccountThreads(acct, token, `${phase === "progress" ? progressQuery : BASE_QUERY} after:${after}`, 40, { token: pageToken })
-  if (threads.failed) throw new Error("Some emails could not be read. Retry this history page; its position has not advanced.")
+  if (threads.failed) {
+    // A throttled page must stay a rate limit, not become a generic "could
+    // not be read": only then does the route answer 429 with a real
+    // Retry-After instead of a hardcoded guess.
+    if (threads.rateLimited) {
+      const err = new Error("RATE_LIMIT: Gmail allows only so many reads a minute and asked for a pause. The same page can be asked for again.")
+      ;(err as Error & { retryAfterSec?: number }).retryAfterSec = threads.retryAfterSec ?? 60
+      throw err
+    }
+    throw new Error("Some emails could not be read. Retry this history page; its position has not advanced.")
+  }
   await upsertCachedThreads(ctx.supabase, ctx.userId, acct, threads)
   const cached = await readCachedThreads(ctx.supabase, ctx.userId, days, acct.google_email)
   return { threads: cached.filter(t => t.evidenceVersion === 2), nextPageToken: threads.nextPageToken || null, scanned: threads.length }
@@ -396,10 +457,11 @@ function toIssue(acct: GwAccount, e: unknown): AccountIssue {
   if (/invalid_grant/i.test(msg)) {
     return { account: acct.google_email, reason: `Google access failed: ${msg}`.slice(0, 160) }
   }
+  const retryAfterSec = errorRetryAfterSec(e)
   const reason = msg.startsWith("RATE_LIMIT:")
     ? "Google is throttling requests right now \u2014 wait a couple of minutes, then refresh. Nothing is broken."
     : `Gmail search failed: ${msg.replace(/^RATE_LIMIT: /, "")}`.slice(0, 200)
-  return { account: acct.google_email, reason }
+  return { account: acct.google_email, reason, ...(retryAfterSec !== null ? { retryAfterSec } : {}) }
 }
 
 // Sync one account's cache incrementally. Returns an issue on failure, null on success.
@@ -419,8 +481,12 @@ async function syncAccountCache(
   const now = Date.now()
   const lastSync = sync?.last_sync_at ? new Date(sync.last_sync_at).getTime() : 0
   const fresh = now - lastSync < CACHE_FRESH_MS
-  const wideEnough = (sync?.days_synced || 0) >= days
-  if (!force && fresh && wideEnough && sync) return null
+  // The gate is about recency, not coverage: any attempt in the last 5
+  // minutes — good, partial or throttled — means serve the cache and do not
+  // re-run the Gmail fetch. A request that wants a wider window than the last
+  // sync covered waits at most 5 minutes for it. Coverage is decided
+  // separately by days_synced when the next sync actually runs.
+  if (!force && fresh && sync) return null
 
   let token: string | null = null
   try {
@@ -433,6 +499,11 @@ async function syncAccountCache(
   }
 
   // Incremental window: since the last sync (1-day overlap), or the full window.
+  // days_synced is the coverage watermark: only a sync that stored threads
+  // for `days` may narrow the next window. A failed or partial attempt resets
+  // it to 0 (see below), so the next sync re-reads the full window instead
+  // of an incremental window based on an attempt that read nothing.
+  const wideEnough = (sync?.days_synced || 0) >= days
   const sinceDays = !force && lastSync && wideEnough ? Math.ceil((now - lastSync) / 86_400_000) + 1 : days
   const after = new Date(now - Math.min(Math.max(sinceDays, 1), TRACKING_DAYS) * 86_400_000)
   const afterStr = after.toISOString().split("T")[0].replace(/-/g, "/")
@@ -441,8 +512,18 @@ async function syncAccountCache(
   try {
     const threads = await fetchAccountThreads(acct, token, query, max)
     await upsertCachedThreads(sb, userId, acct, threads)
-    // Some threads could not be read: not recorded, so the next request tries again.
-    if (threads.failed) return { account: acct.google_email, reason: `History scan is partial (up to ${max} threads). Counts are not a complete inbox inventory.` }
+    if (threads.failed) {
+      // Record the attempt even though some threads could not be read: the
+      // fetch ran and what it read is stored, so the 5-minute freshness gate
+      // applies and the next request serves the cache instead of re-running
+      // the full Gmail fetch. The coverage watermark is reset, not widened:
+      // last_sync_at is also the base of the next incremental window, so
+      // claiming this attempt covered `days` would make the next sync skip
+      // the threads it just failed to read. Resetting to 0 forces the next
+      // sync (after the gate) to re-read the full window.
+      await setSyncState(sb, userId, acct.id, 0).catch(() => {})
+      return { account: acct.google_email, reason: `History scan is partial (up to ${max} threads). Counts are not a complete inbox inventory.`, ...(threads.rateLimited ? { retryAfterSec: threads.retryAfterSec ?? 60 } : {}) }
+    }
     // A sync that stopped at its cap (a busy inbox has more than `max` job threads in the window) read and stored the
     // newest ones, and is recorded. It used to return here unrecorded, so the cache never counted as fresh and every
     // request read the same threads from Gmail again: 9 to 18 seconds per request on the owner's inbox, 14 Oct 2026.
@@ -450,14 +531,24 @@ async function syncAccountCache(
     if (threads.partial) return { account: acct.google_email, reason: `History scan is partial (up to ${max} threads). Counts are not a complete inbox inventory.` }
     return null
   } catch (e) {
+    // Record the attempt even though the fetch threw: a throttled sync used
+    // to leave no freshness marker, so the next request re-ran the full Gmail
+    // fetch immediately — the retry storm behind the 2-minute pulse. The
+    // coverage watermark is reset for the same reason as the partial case:
+    // the next sync after the gate re-reads the full window instead of an
+    // incremental window based on a failed attempt.
+    await setSyncState(sb, userId, acct.id, 0).catch(() => {})
     return toIssue(acct, e)
   }
 }
 
 // One sync per account at a time on this server. The inbox, its steps, the tracker, the interviews and the follow-up
 // radar all ask at the same moment when a mail page opens; each used to read the same account from Gmail on its own
-// (five reads at once, which Gmail throttles). A request that arrives while a sync runs waits for it, then checks the
-// cache again, which is now fresh unless it needs a wider window than the one just read.
+// (five reads at once, which Gmail throttles). A request that arrives while a sync runs waits for it and takes that
+// sync's result: it used to fall through and start a SECOND sync for the same account, doubling the Gmail reads.
+// The map is per serverless instance — Vercel instances do not share it, so two instances can still sync the same
+// account at once. The persisted 5-minute freshness gate in mfit_gmail_sync is what bounds that; a cross-instance
+// lock (Redis/DB) was deliberately not invented in this change.
 const syncing = new Map<string, Promise<AccountIssue | null>>()
 async function syncAccountCacheOnce(
   sb: Sb,
@@ -470,8 +561,7 @@ async function syncAccountCacheOnce(
   const key = `${userId}:${acct.id}`
   const running = syncing.get(key)
   if (running) {
-    const issue = await running.catch(() => null)
-    if (force) return issue
+    return running.catch(() => null)
   }
   const next = syncAccountCache(sb, userId, acct, days, max, force)
   syncing.set(key, next)
@@ -751,6 +841,12 @@ export async function enrichInterviewEvidence(
   const candidates = threads.filter(
     t => t.messages.some(m => m.category === "Interview Request") && t.messages.every(m => m.hasIcs === undefined),
   ).slice(0, 15)
+
+  // Cheap quota hygiene: this runs on every interviews call. Once every
+  // cached thread carries its hasIcs signal (persisted by the upsert below),
+  // there is nothing to enrich — return before opening a client, listing
+  // accounts, or touching Gmail at all.
+  if (candidates.length === 0) return threads
 
   let sb: Sb | null = null
   try {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, jdFitScore, TRACKING_DAYS } from "../_lib"
+import { requireAuth, isAuthContext, jdFitScore, throttledEmptyReason, TRACKING_DAYS } from "../_lib"
 import { keptThreads } from "../_kept"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { overviewOf } from "@/lib/mail-overview"
@@ -37,6 +37,10 @@ export async function GET(req: Request) {
     const recruiters = await readRecruiters(ctx.userId)
 
     const kept = await keptThreads(ctx, TRACKING_DAYS, { fetchWhenEmpty: true })
+    // A read that had no kept copy and came back throttled is not an empty
+    // overview: say so, so the section shows why instead of empty lists.
+    const blocked = throttledEmptyReason(kept)
+    if (blocked) return NextResponse.json({ ok: false, error: blocked }, { status: 429 })
     // All the mail is read whichever inbox is shown: someone answered from another inbox is answered, and how long he
     // waits before writing again is one habit, not one per inbox. Only what is shown is kept to the inbox chosen.
     const threads = kept.threads
@@ -65,7 +69,7 @@ export async function GET(req: Request) {
     const nudge = decisions.find(d => d.kind === "chase" && d.state === "on" && !!d.message)
     const ready = <T extends { lastMine: boolean; quietDays: number; action: string }>(s: T) => ({ ...s, nudgeReady: !!nudge && s.action !== "reply" && s.lastMine && s.quietDays >= (nudge.days || 1) })
     return NextResponse.json({
-      ok: true, kept: kept.kept, ...o,
+      ok: true, kept: kept.kept, ...o, issues: kept.issues,
       highlights: o.highlights.map(ready), needsYou: o.needsYou.map(ready), goneQuiet: o.goneQuiet.map(ready), moving: o.moving.map(ready),
       nudgeKept: !!nudge,
       recruiters,

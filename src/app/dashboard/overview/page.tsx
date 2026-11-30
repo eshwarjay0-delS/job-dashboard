@@ -404,6 +404,10 @@ function OverviewInner() {
   const [loading, setLoading] = useState(true)
   const [scanning, setScanning] = useState(false)
   const [scanStatus, setScanStatus] = useState("")
+  // Stale banner: when the list on screen is a saved copy (stale snapshot,
+  // or a refresh that did not finish), say so plainly instead of leaving
+  // the bare "Mapping your submissions…" spinner or a silent old list.
+  const [staleNote, setStaleNote] = useState("")
   const [error, setError] = useState("")
   const [viewId, setViewId] = useState<string | null>(null)
   // Stage filter (7 Nov 2026): show all rows, or only the rows at one stage.
@@ -438,11 +442,13 @@ function OverviewInner() {
       // 1. Paint the saved list at once, if this device has one. The page never
       // waits on Gmail to show what it already knows.
       let key: string | null = null
+      let userId: string | null = null
       let painted: ApplicationChain[] = []
       let paintedAt = 0
       try {
         const { data } = await createClient().auth.getSession()
         const id = data.session?.user?.id || null
+        userId = id
         key = id ? `${OVERVIEW_SNAPSHOT_KEY_PREFIX}${id}:${filter || "all"}` : null
       } catch { key = null }
       cacheKeyRef.current = key
@@ -460,6 +466,27 @@ function OverviewInner() {
         setScanning(false)
         setScanStatus(`Showing your saved list from ${savedWhen}. Tap Refresh history for a fresh scan.`)
         return
+      }
+      if (snap && !snapshotIsFresh(snap, Date.now())) {
+        setStaleNote(`Showing your saved list from ${savedWhen}. It is more than 15 minutes old — Gmail has not confirmed a fresh scan yet.`)
+      }
+      // A long Gmail cooldown from an earlier visit still holds: do not
+      // re-scan from scratch until it expires. The saved list stands, with
+      // the banner above saying why. A manual Refresh history is his word
+      // to retry, so it bypasses the hold.
+      const holdKey = userId ? `mfit:overview-throttle-hold:v1:${userId}` : null
+      if (holdKey && !force) {
+        try {
+          const heldUntil = Number(localStorage.getItem(holdKey) || 0)
+          if (heldUntil > Date.now()) {
+            const until = new Date(heldUntil).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+            if (snap) setStaleNote(`Gmail asked for a pause until ${until}. Showing your saved list from ${savedWhen} — no fresh scan was sent.`)
+            setScanStatus(`Gmail asked for a pause until ${until}. Tap Refresh history after then for a fresh scan.`)
+            setScanning(false)
+            setLoading(false)
+            return
+          }
+        } catch { /* storage unavailable: scan as normal */ }
       }
       if (painted.length === 0) {
         setLoading(true)
@@ -491,6 +518,15 @@ function OverviewInner() {
           if (attempt >= 3) throw new Error("Gmail kept asking MarketFit to slow down")
           const fallbackSeconds = [15, 40, 65][attempt]!
           const pauseSeconds = gmailRetryDelaySeconds(response.headers.get("Retry-After"), fallbackSeconds)
+          // A long server cooldown is respected, not waited out: once Gmail
+          // asks for more than two minutes, stop retrying this page in this
+          // visit and let the saved list stand. Record the hold on this
+          // device so the next visit does not re-scan from scratch either.
+          if (pauseSeconds > 120) {
+            const heldUntil = Date.now() + pauseSeconds * 1000
+            if (holdKey) { try { localStorage.setItem(holdKey, String(heldUntil)) } catch { /* storage unavailable: the hold just does not persist */ } }
+            throw new Error(`Gmail requested a long cooldown (${gmailRetryWaitLabel(pauseSeconds)}). This inbox was paused without an automatic retry; do not refresh it until the requested cooldown has passed.`)
+          }
           const waitMs = gmailRetryAutoWaitMs(pauseSeconds)
           if (waitMs === null) {
             throw new Error(`Gmail requested a long cooldown (${gmailRetryWaitLabel(pauseSeconds)}). This inbox was paused without an automatic retry; do not refresh it until the requested cooldown has passed.`)
@@ -548,6 +584,7 @@ function OverviewInner() {
             const longCooldown = detail.includes("Gmail requested a long cooldown")
             failures.set(selected, `${selected}: ${detail}. History is incomplete.${longCooldown ? " Do not refresh this inbox until the requested cooldown has passed." : " Refresh to retry."}`)
             setIssues([...failures.values()])
+            if (paintedRef.current.length > 0) setStaleNote(`Showing your saved list from ${savedWhen} — the refresh did not finish.${longCooldown ? " Gmail asked for a pause; no early retry was sent." : ""}`)
           }
         }
       }
@@ -560,6 +597,7 @@ function OverviewInner() {
           keepOverviewSnapshot(key, { chains: fresh, scanned, at: Date.now() })
           setChains(fresh)
           paintedRef.current = fresh
+          setStaleNote("")
         }
         const longCooldown = [...failures.values()].some(message => message.includes("long cooldown"))
         setScanStatus(failures.size
@@ -619,6 +657,9 @@ function OverviewInner() {
       </div>
       <p style={{ fontSize: 13, color: "var(--text-muted)" }}>Last 90 days. Counts reflect scanned matching emails. Open circles are evidence gaps.</p>
       <p role="status" style={{ fontSize: 13 }}>{scanStatus}</p>
+      {staleNote ? (
+        <p role="status" style={{ fontSize: 13, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px" }}>{staleNote}</p>
+      ) : null}
       {issues.map(issue => <p role="status" key={issue}>{issue}</p>)}
       {viewId && !viewing && !loading && <p role="status">This chain was not found in the scanned history for this inbox.</p>}
       {loading ? (

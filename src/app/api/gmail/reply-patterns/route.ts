@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, TRACKING_DAYS, type ClassifiedThread } from "../_lib"
+import { requireAuth, isAuthContext, throttledEmptyReason, TRACKING_DAYS, type ClassifiedThread } from "../_lib"
 import { keptThreads } from "../_kept"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { listGoogleWorkspaceAccounts } from "@/lib/googleWorkspace"
@@ -148,10 +148,14 @@ export async function GET(req: Request) {
       // and the 30-minute inbox watcher plus the mail page refresh keep it
       // current afterwards — new mail appends, nothing rescans per visit.
       const kept = await keptThreads(ctx, TRACKING_DAYS, { fetchWhenEmpty: true })
+      // A read that had no kept copy and came back throttled is not "no cards":
+      // say so, so the page shows why instead of an empty board.
+      const blocked = throttledEmptyReason(kept)
+      if (blocked) return NextResponse.json({ ok: false, error: blocked }, { status: 429 })
       const cards = buildCards(kept.threads, vendorEmails, vendorDomains, log, skips, handled)
       const counts = { needsYou: 0, waiting: 0, done: 0 } as Record<string, number>
       for (const c of cards) counts[c.bucket === "needs-you" ? "needsYou" : c.bucket]++
-      return NextResponse.json({ ok: true, kept: kept.kept, counts, cards })
+      return NextResponse.json({ ok: true, kept: kept.kept, counts, cards, issues: kept.issues })
     }
     return NextResponse.json({
       ok: true,

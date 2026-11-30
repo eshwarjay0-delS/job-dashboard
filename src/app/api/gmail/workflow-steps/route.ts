@@ -28,7 +28,7 @@ export async function GET(req: Request) {
       .eq("user_id", ctx.userId)
     const unfollowedDomains: string[] = (unfollowed || []).map((u: { domain: string }) => u.domain)
 
-    const { threads } = await fetchClassifiedThreads(ctx.userId, { days: 30, max: 50 })
+    const { threads, issues } = await fetchClassifiedThreads(ctx.userId, { days: 30, max: 50 })
 
     const steps: Step[] = []
     const now = new Date()
@@ -88,7 +88,7 @@ export async function GET(req: Request) {
       )
     }
 
-    return NextResponse.json({ ok: true, count: steps.length, steps })
+    return NextResponse.json({ ok: true, count: steps.length, steps, issues })
   } catch (err) {
     console.error("gmail/workflow-steps error:", err)
     return NextResponse.json({ ok: false, error: String(err) }, { status: 500 })

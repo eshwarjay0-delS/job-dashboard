@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, fetchClassifiedThreads, buildApplicationChains, scanApplicationHistory, TRACKING_DAYS } from "../_lib"
+import { requireAuth, isAuthContext, fetchClassifiedThreads, buildApplicationChains, scanApplicationHistory, errorRetryAfterSec, TRACKING_DAYS } from "../_lib"
 import { checkRateLimit } from "@/lib/rateLimit"
 
 // GET /api/gmail/application-chains — every application as a chain:
@@ -45,7 +45,13 @@ export async function GET(req: Request) {
     // Gmail's own limit of reads per minute, or a page with mail it could not hand over: both mean "ask for this page
     // again in a moment", and are answered as 429 so the page waits and asks again instead of giving up on the inbox.
     const message = String(err)
-    if (/RATE_LIMIT|rateLimitExceeded|quota|could not be read/i.test(message)) return NextResponse.json({ ok: false, rateLimited: true, error: "RATE_LIMIT: Gmail allows only so many reads a minute and asked for a pause. The same page can be asked for again." }, { status: 429, headers: { "Retry-After": "30" } })
+    if (/RATE_LIMIT|rateLimitExceeded|quota|could not be read/i.test(message)) {
+      // Answer with the backoff Google actually asked for (or the 30-second
+      // fallback when it sent none), so the client waits that long instead
+      // of re-asking the same throttled page on a hardcoded guess.
+      const retryAfter = errorRetryAfterSec(err) ?? 30
+      return NextResponse.json({ ok: false, rateLimited: true, error: "RATE_LIMIT: Gmail allows only so many reads a minute and asked for a pause. The same page can be asked for again." }, { status: 429, headers: { "Retry-After": String(retryAfter) } })
+    }
     return NextResponse.json({ ok: false, error: message }, { status: 500 })
   }
 }

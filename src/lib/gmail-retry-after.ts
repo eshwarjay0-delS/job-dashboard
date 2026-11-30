@@ -29,6 +29,31 @@ export function gmailRetryDelaySeconds(value: string | null, fallbackSeconds: nu
   return Math.max(fallback, Math.ceil((retryAt - nowMs) / 1000))
 }
 
+/**
+ * Parse a Retry-After header into whole seconds, or null when it is absent
+ * or unparseable. Unlike gmailRetryDelaySeconds this applies no fallback
+ * floor: the server uses it to record exactly what Google asked for (or
+ * nothing, when Google sent no header), and applies its own default.
+ * @param {string | null} value
+ * @param {number} [nowMs]
+ * @returns {number | null}
+ */
+export function parseRetryAfterSeconds(value: string | null, nowMs = Date.now()): number | null {
+  if (typeof value !== "string" || !value.trim()) return null
+  const header = value.trim()
+
+  // RFC Retry-After delta-seconds form.
+  if (/^\d+$/.test(header)) {
+    const seconds = Number(header)
+    return Number.isSafeInteger(seconds) ? seconds : null
+  }
+
+  // RFC HTTP-date form. Round up so the server never retries early.
+  const retryAt = Date.parse(header)
+  if (!Number.isFinite(retryAt)) return null
+  return Math.max(0, Math.ceil((retryAt - nowMs) / 1000))
+}
+
 /** A single automatic browser wait is capped at 24 hours. Longer server
  * delays are preserved as a hold, not shortened to a timer that fires early.
  */

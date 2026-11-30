@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 30, 1), 90)
     const minWait = Math.min(Math.max(Number(url.searchParams.get("minWait")) || 3, 1), 30)
 
-    const { threads } = await fetchClassifiedThreads(ctx.userId, { days, max: 100 })
+    const { threads, issues } = await fetchClassifiedThreads(ctx.userId, { days, max: 100 })
     const radar: Array<{
       threadId: string; account: string
       to: string; subject: string; snippet: string
@@ -117,7 +117,7 @@ export async function GET(req: Request) {
     }
 
     radar.sort((a, b) => b.daysWaiting - a.daysWaiting)
-    return NextResponse.json({ ok: true, count: radar.length, radar })
+    return NextResponse.json({ ok: true, count: radar.length, radar, issues })
   } catch (err) {
     console.error("gmail/followup-radar error:", err)
     return NextResponse.json({ ok: false, error: String(err) }, { status: 500 })

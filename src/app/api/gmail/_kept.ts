@@ -6,7 +6,7 @@
 
 import { classifyEmail } from "@/lib/email-classifier"
 import { snapshotThreads } from "@/lib/gmailSnapshot"
-import { fetchClassifiedThreads, TRACKING_DAYS, type AuthContext, type ClassifiedThread } from "./_lib"
+import { fetchClassifiedThreads, TRACKING_DAYS, type AccountIssue, type AuthContext, type ClassifiedThread } from "./_lib"
 
 // The same repair the list makes when the classifier has learned something since a thread was kept, here in memory only.
 function reclassified(t: ClassifiedThread): ClassifiedThread {
@@ -24,10 +24,12 @@ function reclassified(t: ClassifiedThread): ClassifiedThread {
  * Kept conversations of the last `days`, newest first, from the connected and enabled inboxes only.
  * `kept: false` says there was no kept copy to read. With `fetchWhenEmpty` the ordinary fetch is then made once
  * (it also fills the copy); without it the answer is simply empty and the caller says what it could not look at.
+ * `issues` carries what the fetch reported when it ran (empty when the kept copy served): callers must not report
+ * an empty section as a clean empty read while issues say Gmail throttled the fetch.
  */
-export async function keptThreads(ctx: AuthContext, days = TRACKING_DAYS, opts: { fetchWhenEmpty?: boolean } = {}): Promise<{ threads: ClassifiedThread[]; kept: boolean }> {
+export async function keptThreads(ctx: AuthContext, days = TRACKING_DAYS, opts: { fetchWhenEmpty?: boolean } = {}): Promise<{ threads: ClassifiedThread[]; kept: boolean; issues: AccountIssue[] }> {
   const enabled = new Set(ctx.accounts.filter(a => a.gmail_enabled).map(a => a.google_email.toLowerCase()))
-  if (!enabled.size) return { threads: [], kept: true }
+  if (!enabled.size) return { threads: [], kept: true, issues: [] }
   const span = Math.min(Math.max(Number(days) || TRACKING_DAYS, 1), TRACKING_DAYS)
   const cutoff = Date.now() - span * 86_400_000
   if (ctx.quotaFallback) {
@@ -35,7 +37,7 @@ export async function keptThreads(ctx: AuthContext, days = TRACKING_DAYS, opts: 
     const threads = (page.threads as unknown as ClassifiedThread[])
       .filter(t => Array.isArray(t?.messages) && t.messages.length > 0 && enabled.has(String(t.accountEmail || "").toLowerCase()))
       .map(reclassified)
-    return { threads, kept: true }
+    return { threads, kept: true, issues: [] }
   }
   try {
     const rows: Array<{ data: unknown }> = []
@@ -56,9 +58,9 @@ export async function keptThreads(ctx: AuthContext, days = TRACKING_DAYS, opts: 
       .map(r => r.data as ClassifiedThread)
       .filter(t => Array.isArray(t?.messages) && t.messages.length > 0 && enabled.has(String(t.accountEmail || "").toLowerCase()))
       .map(reclassified)
-    if (threads.length) return { threads, kept: true }
+    if (threads.length) return { threads, kept: true, issues: [] }
   } catch { /* the tables are not there, or could not be read: said below */ }
-  if (!opts.fetchWhenEmpty) return { threads: [], kept: false }
-  const { threads } = await fetchClassifiedThreads(ctx.userId, { days: Math.min(span, 30), max: 50 })
-  return { threads, kept: false }
+  if (!opts.fetchWhenEmpty) return { threads: [], kept: false, issues: [] }
+  const { threads, issues } = await fetchClassifiedThreads(ctx.userId, { days: Math.min(span, 30), max: 50 })
+  return { threads, kept: false, issues }
 }

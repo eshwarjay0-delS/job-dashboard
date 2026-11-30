@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAuth, isAuthContext } from "../_lib"
 import { getGoogleWorkspaceAccessToken, listGoogleWorkspaceAccounts } from "@/lib/googleWorkspace"
+import { parseRetryAfterSeconds } from "@/lib/gmail-retry-after"
 import { checkRateLimit } from "@/lib/rateLimit"
 
 export const runtime = "nodejs"
@@ -46,6 +47,14 @@ export async function GET() {
       id: string; threadId: string; account: string
       to: string; subject: string; snippet: string
     }> = []
+    // This route reads Gmail directly (drafts are not in the classified-thread
+    // cache), so it has no sync gate to hide behind. A throttled account is
+    // not "no drafts": record it, and answer 429 with a real Retry-After so
+    // the client shows its saved drafts instead of an empty list. Other
+    // failures (an expired token, ...) keep the old behaviour: the account
+    // just contributes nothing.
+    let throttled = false
+    let retryAfterSec = 60
 
     for (const acct of enabled) {
       let token: string | null = null
@@ -59,7 +68,22 @@ export async function GET() {
         const res = await fetch(`${GMAIL_API}/drafts?maxResults=20`, {
           headers: { Authorization: `Bearer ${token}` },
         })
-        if (!res.ok) continue
+        if (!res.ok) {
+          let throttleReason = res.status === 429
+          if (!throttleReason) {
+            try {
+              const body = await res.json()
+              const reason = body?.error?.errors?.[0]?.reason || ""
+              throttleReason = reason === "rateLimitExceeded" || reason === "userRateLimitExceeded" || reason === "quotaExceeded"
+            } catch { /* not JSON: not a throttle we can name */ }
+          }
+          if (throttleReason) {
+            throttled = true
+            const parsed = parseRetryAfterSeconds(res.headers.get("Retry-After"))
+            if (parsed !== null) retryAfterSec = Math.min(Math.max(parsed, 1), 3600)
+          }
+          continue
+        }
         list = await res.json()
       } catch { continue }
 
@@ -82,6 +106,10 @@ export async function GET() {
           })
         } catch { /* one bad draft shouldn't kill the list */ }
       }
+    }
+
+    if (throttled) {
+      return NextResponse.json({ ok: false, error: "RATE_LIMIT: Gmail allows only so many reads a minute and asked for a pause. Your saved drafts are still on this device." }, { status: 429, headers: { "Retry-After": String(retryAfterSec) } })
     }
 
     return NextResponse.json({ ok: true, count: drafts.length, drafts })
