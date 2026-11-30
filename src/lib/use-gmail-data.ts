@@ -17,11 +17,15 @@ interface GmailData {
   unfollowed: Array<{ id: string; domain: string; company_name: string; reason: string }>
   drafts: Array<{ id: string; threadId: string; account: string; to: string; subject: string; snippet: string }>
   radar: Array<{ threadId: string; account: string; to: string; subject: string; snippet: string; daysWaiting: number; jobTitle: string; vendor: string; eligibility: string; dueAt: number; lastSentAt: number; lastInboundAt: number | null; claim: { claimed: boolean; claimedAt: number | null } | 'unknown' }>
-  issues: Array<{ account: string; reason: string }>
+  issues: Array<{ account: string; reason: string; retryAfterSec?: number }>
   loading: boolean
   connected: boolean
   error: string | null
   snapshotNotice: string | null
+  /** True when what is on screen is a saved copy, not a fresh load — a load failed and the snapshot stood in. */
+  stale: boolean
+  /** When the saved copy shown (stale or painted from the device snapshot) was saved, or null for a fresh load. */
+  snapshotAt: number | null
   refresh: () => void
   /** When the shared copy was last checked (Date.now()), null before the first load. Drives the "Live" indicator. */
   updatedAt: number | null
@@ -53,12 +57,16 @@ const PULSE_MS = 120_000
 type Loaded = Omit<GmailData, "loading" | "refresh" | "updatedAt">
 const EMPTY: Loaded = {
   mails: [], applications: [], interviews: [], steps: [], unfollowed: [], drafts: [], radar: [], issues: [],
-  connected: false, error: null, snapshotNotice: null,
+  connected: false, error: null, snapshotNotice: null, stale: false, snapshotAt: null,
 }
 
 let shared: { userKey: string; data: Loaded; at: number } | null = null
 let inflight: { userKey: string | null; promise: Promise<Loaded> } | null = null
 let generation = 0
+// The server's Retry-After, honoured on this device: while it holds, the
+// pulse does not ask the server for anything. A manual refresh still goes
+// through — tapping refresh is his word to retry.
+let throttledUntil = 0
 const listeners = new Set<(d: Loaded) => void>()
 
 // ── Instant copy on this device ─────────────────────────────────────────────
@@ -134,6 +142,7 @@ export function refreshGmailDataForCurrentAccount(): void {
         mails: snap.mails, applications: snap.applications || [], interviews: snap.interviews || [],
         steps: snap.steps || [], unfollowed: snap.unfollowed || [], drafts: snap.drafts || [],
         radar: snap.radar || [], issues: snap.issues || [],
+        stale: true, snapshotAt: snap.savedAt,
       }))
     }
     if (gen === generation && currentKey === key) void loadShared(false)
@@ -174,12 +183,12 @@ async function fetchAll(force: boolean, expectedUserKey: string | null): Promise
   const [threadsRes, trackerRes, interviewsRes, stepsRes, unfollowedRes, draftsRes, radarRes] =
     await Promise.all([
       getJSON<{ mails: Mail[]; issues?: GmailData["issues"]; snapshotNotice?: string | null }>(`/api/gmail/threads?days=30&max=50${force ? "&fresh=1" : ""}`),
-      getJSON<{ applications: App[] }>("/api/gmail/tracker?days=60"),
-      getJSON<{ interviews: Interview[] }>("/api/gmail/interviews?days=60"),
-      getJSON<{ steps: Step[] }>("/api/gmail/workflow-steps"),
+      getJSON<{ applications: App[]; issues?: GmailData["issues"] }>("/api/gmail/tracker?days=60"),
+      getJSON<{ interviews: Interview[]; issues?: GmailData["issues"] }>("/api/gmail/interviews?days=60"),
+      getJSON<{ steps: Step[]; issues?: GmailData["issues"] }>("/api/gmail/workflow-steps"),
       getJSON<{ domains: GmailData["unfollowed"] }>("/api/gmail/unfollowed"),
       getJSON<{ drafts: GmailData["drafts"] }>("/api/gmail/drafts"),
-      getJSON<{ radar: GmailData["radar"] }>("/api/gmail/followup-radar"),
+      getJSON<{ radar: GmailData["radar"]; issues?: GmailData["issues"] }>("/api/gmail/followup-radar"),
     ])
 
   const data: Loaded = {
@@ -194,10 +203,14 @@ async function fetchAll(force: boolean, expectedUserKey: string | null): Promise
     connected: true,
     error: null,
     snapshotNotice: status.data.snapshotNotice || threadsRes.data?.snapshotNotice || null,
+    stale: false,
+    snapshotAt: null,
   }
 
   // Surface the first real failure instead of showing a silent empty inbox.
-  const firstErr = threadsRes.error || draftsRes.error || radarRes.error
+  // interviewsRes.error belongs here: a failed interviews load used to
+  // silently become [] ("0 interviews") with no error anywhere.
+  const firstErr = threadsRes.error || interviewsRes.error || draftsRes.error || radarRes.error
   if (data.snapshotNotice) {
     data.error = null
   } else if (data.issues.length > 0 && data.mails.length === 0) {
@@ -212,13 +225,112 @@ async function fetchAll(force: boolean, expectedUserKey: string | null): Promise
     data.error = `Couldn't read your Gmail just now: ${firstErr}. Tap refresh to retry.`
   }
 
-  // Save the fresh copy so the next page opens instantly, even after a reload.
-  if (data.mails.length > 0) {
+  // Honour the server's Retry-After: the pulse holds until it expires
+  // instead of asking the server again while Google is throttling us.
+  const retryAfterSec = Math.max(0, ...data.issues.map(i => i.retryAfterSec || 0))
+  if (retryAfterSec > 0) throttledUntil = Date.now() + retryAfterSec * 1000
+
+  // Last-known-good fallback: a load that came back empty while a failure
+  // was reported must not wipe out the mail already on screen. Serve the
+  // saved copy, marked stale with its saved time, instead of publishing [].
+  // The saved copy is never overwritten by a failed load (see the write
+  // below): only a load that actually returned mail may replace it.
+  const loadFailed = !!firstErr || data.issues.length > 0
+  if (data.mails.length === 0 && loadFailed) {
     const key = await snapshotKey()
-    if (key && key === expectedUserKey) writeSnapshot(key, {
-      mails: data.mails, applications: data.applications, interviews: data.interviews, steps: data.steps,
-      unfollowed: data.unfollowed, drafts: data.drafts, radar: data.radar, issues: data.issues, savedAt: Date.now(),
-    })
+    const snap = key && key === expectedUserKey ? readSnapshot(key) : null
+    if (snap && snap.mails.length > 0) {
+      return {
+        ...EMPTY, connected: true,
+        mails: snap.mails, applications: snap.applications || [], interviews: snap.interviews || [],
+        steps: snap.steps || [], unfollowed: snap.unfollowed || [], drafts: snap.drafts || [],
+        radar: snap.radar || [], issues: data.issues,
+        error: data.error || "Couldn't read your Gmail just now. Showing your saved copy.",
+        snapshotNotice: data.snapshotNotice,
+        stale: true, snapshotAt: snap.savedAt,
+      }
+    }
+  }
+
+  // Save the fresh copy so the next page opens instantly, even after a reload.
+  // Only a load that actually returned mail may write: a section whose
+  // request failed keeps its saved copy instead of being overwritten empty.
+  // (A section that loaded fine replaces its copy even when legitimately empty.)
+  if ((threadsRes.data?.mails?.length ?? 0) > 0) {
+    const key = await snapshotKey()
+    if (key && key === expectedUserKey) {
+      const prev = readSnapshot(key)
+      writeSnapshot(key, {
+        mails: data.mails,
+        applications: trackerRes.error ? (prev?.applications || []) : data.applications,
+        interviews: interviewsRes.error ? (prev?.interviews || []) : data.interviews,
+        steps: stepsRes.error ? (prev?.steps || []) : data.steps,
+        unfollowed: unfollowedRes.error ? (prev?.unfollowed || []) : data.unfollowed,
+        drafts: draftsRes.error ? (prev?.drafts || []) : data.drafts,
+        radar: radarRes.error ? (prev?.radar || []) : data.radar,
+        issues: data.issues, savedAt: Date.now(),
+      })
+    }
+  }
+  // Per-section last-known-good: a section whose request failed — or came
+  // back empty while reporting issues — is filled from the saved copy when
+  // one exists, and marked stale. A throttled interviews/tracker/radar load
+  // shows the saved list instead of a silent zero. A section that loaded
+  // fine keeps its fresh data even when legitimately empty, and a partial
+  // load keeps its fresh rows. (The write above already ran on fresh values
+  // only, so substituting here never re-saves the fallback as fresh.)
+  if (!data.snapshotNotice) {
+    const sectionFailed = (res: { error: string | null; data: { issues?: GmailData["issues"] } | null }, empty: boolean) =>
+      !!res.error || (empty && (res.data?.issues?.length ?? 0) > 0)
+    const failed = {
+      applications: sectionFailed(trackerRes, data.applications.length === 0),
+      interviews: sectionFailed(interviewsRes, data.interviews.length === 0),
+      steps: sectionFailed(stepsRes, data.steps.length === 0),
+      drafts: !!draftsRes.error,
+      radar: sectionFailed(radarRes, data.radar.length === 0),
+    }
+    const labels: Record<keyof typeof failed, string> = {
+      applications: "your jobs", interviews: "interviews", steps: "follow-up steps",
+      drafts: "drafts", radar: "follow-up radar",
+    }
+    const reasons: Record<keyof typeof failed, string> = {
+      applications: trackerRes.error || trackerRes.data?.issues?.map(i => i.reason).join(" ") || "",
+      interviews: interviewsRes.error || interviewsRes.data?.issues?.map(i => i.reason).join(" ") || "",
+      steps: stepsRes.error || stepsRes.data?.issues?.map(i => i.reason).join(" ") || "",
+      drafts: draftsRes.error || "",
+      radar: radarRes.error || radarRes.data?.issues?.map(i => i.reason).join(" ") || "",
+    }
+    const anyFailed = (Object.keys(failed) as Array<keyof typeof failed>).some(k => failed[k])
+    if (anyFailed) {
+      const key = await snapshotKey()
+      const snap = key && key === expectedUserKey ? readSnapshot(key) : null
+      const notes: string[] = []
+      const when = snap ? new Date(snap.savedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""
+      const fill = <T,>(flag: boolean, current: T[], saved: T[] | undefined, label: string, reason: string): T[] => {
+        if (!flag || current.length > 0) return current
+        if (saved?.length) {
+          notes.push(`Couldn't read ${label} just now. Showing your saved copy from ${when}.`)
+          return [...saved]
+        }
+        notes.push(`Couldn't read ${label} just now${reason ? `: ${reason}` : "."}`)
+        return current
+      }
+      if (snap) {
+        data.applications = fill(failed.applications, data.applications, snap.applications, labels.applications, reasons.applications)
+        data.interviews = fill(failed.interviews, data.interviews, snap.interviews, labels.interviews, reasons.interviews)
+        data.steps = fill(failed.steps, data.steps, snap.steps, labels.steps, reasons.steps)
+        data.drafts = fill(failed.drafts, data.drafts, snap.drafts, labels.drafts, reasons.drafts)
+        data.radar = fill(failed.radar, data.radar, snap.radar, labels.radar, reasons.radar)
+        if (notes.some(n => n.includes("saved copy"))) { data.stale = true; data.snapshotAt = snap.savedAt }
+      } else {
+        // No saved copy to fall back to: say plainly which sections failed
+        // instead of showing silent zeroes.
+        for (const k of Object.keys(failed) as Array<keyof typeof failed>) {
+          if (failed[k]) notes.push(`Couldn't read ${labels[k]} just now${reasons[k] ? `: ${reasons[k]}` : "."}`)
+        }
+      }
+      if (notes.length && !data.error) data.error = notes.join(" ")
+    }
   }
   return data
 }
@@ -229,10 +341,23 @@ async function loadShared(force: boolean): Promise<Loaded> {
   const userKey = await snapshotKey()
   if (inflight && inflight.userKey === userKey && !force) return inflight.promise
   if (!force && userKey && shared?.userKey === userKey && Date.now() - shared.at < FRESH_MS) return shared.data
+  // While a server Retry-After holds, serve the copy already on screen and
+  // ask for nothing. A forced refresh (his tap) bypasses the hold.
+  if (!force && userKey && shared?.userKey === userKey && Date.now() < throttledUntil) return shared.data
   const gen = generation
   const p = fetchAll(force, userKey).then(async data => {
     const currentUserKey = await snapshotKey()
     if (gen === generation && currentUserKey === userKey) {
+      // A load that came back empty with an error must not clobber the copy
+      // already on screen (e.g. the device snapshot was missing, so fetchAll
+      // had nothing to fall back to). Keep the old copy, keep its age, and
+      // carry the new error on it so the UI can say the refresh failed.
+      if (data.mails.length === 0 && data.error && userKey && shared?.userKey === userKey && shared.data.mails.length > 0) {
+        const kept: Loaded = { ...shared.data, error: data.error, stale: true, snapshotAt: shared.data.snapshotAt ?? shared.at }
+        shared = { userKey, data: kept, at: shared.at }
+        listeners.forEach(hear => hear(kept))
+        return kept
+      }
       shared = userKey ? { userKey, data, at: Date.now() } : null
       listeners.forEach(hear => hear(data))
     }
@@ -281,6 +406,7 @@ export function useGmailData(): GmailData {
           mails: snap.mails, applications: snap.applications || [], interviews: snap.interviews || [],
           steps: snap.steps || [], unfollowed: snap.unfollowed || [], drafts: snap.drafts || [],
           radar: snap.radar || [], issues: snap.issues || [],
+          stale: true, snapshotAt: snap.savedAt,
         })
         setUpdatedAt(snap.savedAt)
         setLoading(false)

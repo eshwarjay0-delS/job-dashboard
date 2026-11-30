@@ -11,7 +11,7 @@
 // tap. The four-count binds only the automatic weekly send, never a manual
 // Send now tap.
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, buildApplicationChains, TRACKING_DAYS, type AuthContext } from "../_lib"
+import { requireAuth, isAuthContext, buildApplicationChains, throttledEmptyReason, TRACKING_DAYS, type AuthContext } from "../_lib"
 import { keptThreads } from "../_kept"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { decide, cleanDays, effectiveHand } from "@/lib/interview-track"
@@ -28,6 +28,11 @@ const ACTIONS = new Set(["send_for_me", "stop_sending", "save_words", "set_days"
 async function answer(ctx: AuthContext) {
   const { data: { user } } = await ctx.supabase.auth.getUser()
   const [kept, recruiters, state, lastWatchdogRun] = await Promise.all([keptThreads(ctx, TRACKING_DAYS, { fetchWhenEmpty: true }), readRecruiters(ctx.userId), readSubmissionTrackState(ctx.userId), readWatchdogRun(ctx.userId)])
+  // A read that had no kept copy and came back throttled is not an empty
+  // list: say so, so the page keeps its previous follow-ups and shows why
+  // instead of wiping them with nothing.
+  const blocked = throttledEmptyReason(kept)
+  if (blocked) return { ok: false, error: blocked }
   const chains = buildApplicationChains(kept.threads)
   const out = trackSubmissions(chains, state, Date.now(), { recruiter: email => isMyRecruiter(recruiters, email) })
   const meta = (user?.user_metadata || {}) as { full_name?: string; name?: string }
@@ -44,7 +49,7 @@ async function answer(ctx: AuthContext) {
   }
   // Sending for the person needs the site's daily job to be running. Said, so the switch never promises what will not happen.
   const canSendForYou = (process.env.CRON_SECRET || "").length >= 16 || (process.env.WATCHDOG_CRON_SECRET || "").length >= 32
-  return { ok: true, kept: kept.kept, ...out, words, canSendForYou, lastWatchdogRun }
+  return { ok: true, kept: kept.kept, ...out, words, canSendForYou, lastWatchdogRun, issues: kept.issues }
 }
 
 export async function GET() {

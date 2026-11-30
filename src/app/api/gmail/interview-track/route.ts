@@ -12,7 +12,7 @@
 // may ring on (empty clears back to Monday and Thursday); "send_now" sends one follow-up at once, on the person's tap, and counts
 // toward the four. The automatic send obeys the ticks; a manual send does not.
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, threadsToInterviews, enrichInterviewEvidence, scheduleInterviewDiscovery, TRACKING_DAYS, type AuthContext } from "../_lib"
+import { requireAuth, isAuthContext, threadsToInterviews, enrichInterviewEvidence, scheduleInterviewDiscovery, throttledEmptyReason, TRACKING_DAYS, type AuthContext } from "../_lib"
 import { keptThreads } from "../_kept"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { decide, followUpWords, trackInterviews, cleanDays, effectiveHand } from "@/lib/interview-track"
@@ -27,6 +27,11 @@ const ACTIONS = new Set(["rejected", "completed", "reopen", "send_for_me", "stop
 async function answer(ctx: AuthContext) {
   const { data: { user } } = await ctx.supabase.auth.getUser()
   const [kept, recruiters, state, lastWatchdogRun] = await Promise.all([keptThreads(ctx, TRACKING_DAYS, { fetchWhenEmpty: true }), readRecruiters(ctx.userId), readTrackState(ctx.userId), readWatchdogRun(ctx.userId)])
+  // A read that had no kept copy and came back throttled is not an empty
+  // board: say so, so the board keeps its saved copy and shows why instead
+  // of wiping it with nothing.
+  const blocked = throttledEmptyReason(kept)
+  if (blocked) return { ok: false, error: blocked }
   const threads = await enrichInterviewEvidence(ctx.userId, kept.threads).catch(() => kept.threads)
   // Discovery for interviews the kept copy missed runs behind this answer, never inside it.
   scheduleInterviewDiscovery(ctx.userId, threads)
@@ -44,7 +49,7 @@ async function answer(ctx: AuthContext) {
   }
   // Sending for the person needs the site's daily job to be running. Said, so the switch never promises what will not happen.
   const canSendForYou = (process.env.CRON_SECRET || "").length >= 16 || (process.env.WATCHDOG_CRON_SECRET || "").length >= 32
-  return { ok: true, kept: kept.kept, ...out, words, canSendForYou, lastWatchdogRun }
+  return { ok: true, kept: kept.kept, ...out, words, canSendForYou, lastWatchdogRun, issues: kept.issues }
 }
 
 export async function GET() {

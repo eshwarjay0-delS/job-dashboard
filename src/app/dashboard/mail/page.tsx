@@ -71,6 +71,26 @@ function LiveIndicator({ updatedAt, connected }: { updatedAt: number | null; con
   }, [])
   if (!connected || !updatedAt) return null
   const secs = Math.max(0, Math.floor((Date.now() - updatedAt) / 1000))
+  // The "Live" claim is capped at an hour: an 8-day-old check is not live,
+  // and the pill used to say so. Past the cap, show when the copy was last
+  // checked instead — the mail on screen is a saved copy, not a live inbox.
+  if (secs > 60 * 60) {
+    const when = new Date(updatedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+    return (
+      <span
+        style={{
+          display: "inline-flex", alignItems: "center", fontSize: 12.5, fontWeight: 600,
+          color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: 999,
+          padding: "3px 11px", marginLeft: 10, verticalAlign: "middle", whiteSpace: "nowrap",
+        }}
+        role="status"
+        aria-label={`Inbox last checked ${when}`}
+        title="The last successful check was over an hour ago — showing your saved copy"
+      >
+        Updated {when}
+      </span>
+    )
+  }
   const label = secs < 45 ? "just now" : secs < 105 ? "1 min ago" : `${Math.floor(secs / 60)} min ago`
   return (
     <span

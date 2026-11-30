@@ -430,6 +430,9 @@ test('opening and closing one application\'s map does not read Gmail\'s history 
   assert.ok(page.includes('Gmail asked for a pause: it allows only so many reads a minute. Nothing is broken.'))
   assert.ok(page.includes('const j = await readPage(query)'))
   // The endpoint answers a limit as one (429), not as a broken server (500), in plain words.
-  assert.ok(route.includes('{ status: 429, headers: { "Retry-After": "30" } }'))
+  // The Retry-After it returns is the backoff Google actually asked for (30 seconds when Google
+  // sent none), not a hardcoded guess — Nov 30 2026 throttle fix.
+  assert.ok(route.includes('{ status: 429, headers: { "Retry-After": String(retryAfter) } }'))
+  assert.ok(route.includes('const retryAfter = errorRetryAfterSec(err) ?? 30'))
   assert.ok(route.includes('/RATE_LIMIT|rateLimitExceeded|quota|could not be read/i.test(message)'))
 })

@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     scheduleInterviewDiscovery(ctx.userId, enriched)
     const interviews = threadsToInterviews(enriched)
 
-    return NextResponse.json({ ok: true, count: interviews.length, interviews })
+    return NextResponse.json({ ok: true, count: interviews.length, interviews, issues: kept.issues })
   } catch (err) {
     console.error("gmail/interviews error:", err)
     return NextResponse.json({ ok: false, error: String(err) }, { status: 500 })

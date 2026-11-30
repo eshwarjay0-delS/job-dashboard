@@ -4,7 +4,7 @@
 // else in the conversation with how to reach them. Someone on his recruiter list is marked as his recruiter.
 // -> { ok, kept, papers: [...], waiting, answered }. Reads the kept copy of the mail; calls no model; changes nothing.
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, TRACKING_DAYS } from "../_lib"
+import { requireAuth, isAuthContext, throttledEmptyReason, TRACKING_DAYS } from "../_lib"
 import { keptThreads } from "../_kept"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { papersOf } from "@/lib/mail-papers"
@@ -24,12 +24,16 @@ export async function GET(req: Request) {
     const stored = user?.user_metadata?.gmail_ignore_rules
     const rules: IgnoreRule[] = Array.isArray(stored) ? stored.filter(validIgnoreRule) : []
     const [kept, recruiters] = await Promise.all([keptThreads(ctx, TRACKING_DAYS, { fetchWhenEmpty: true }), readRecruiters(ctx.userId)])
+    // A read that had no kept copy and came back throttled is not "no RTRs":
+    // say so, so the section shows why instead of an empty state.
+    const blocked = throttledEmptyReason(kept)
+    if (blocked) return NextResponse.json({ ok: false, error: blocked }, { status: 429 })
     const mine = [...ctx.accounts.map(a => a.google_email), user?.email || ""].filter(Boolean)
     const out = papersOf(kept.threads, mine, {
       account, recruiter: email => isMyRecruiter(recruiters, email),
       hidden: (inbox, email, threadId) => !!ignoreReason({ account: inbox, id: threadId, fromEmail: email }, rules),
     })
-    return NextResponse.json({ ok: true, kept: kept.kept, ...out }, { headers: { "Cache-Control": "private, no-store" } })
+    return NextResponse.json({ ok: true, kept: kept.kept, ...out, issues: kept.issues }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (err) {
     console.error("gmail/papers error:", err)
     return NextResponse.json({ ok: false, error: "Your mail could not be looked through just now." }, { status: 500 })

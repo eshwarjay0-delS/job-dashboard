@@ -18,10 +18,10 @@ export async function GET(req: Request) {
     const url = new URL(req.url)
     const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 60, 1), TRACKING_DAYS)
 
-    const { threads } = await fetchClassifiedThreads(ctx.userId, { days, max: 100 })
+    const { threads, issues } = await fetchClassifiedThreads(ctx.userId, { days, max: 100 })
     const applications = threadsToApps(threads)
 
-    return NextResponse.json({ ok: true, count: applications.length, applications })
+    return NextResponse.json({ ok: true, count: applications.length, applications, issues })
   } catch (err) {
     console.error("gmail/tracker error:", err)
     return NextResponse.json({ ok: false, error: String(err) }, { status: 500 })

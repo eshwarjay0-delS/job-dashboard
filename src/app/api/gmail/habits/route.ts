@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, TRACKING_DAYS, type AuthContext } from "../_lib"
+import { requireAuth, isAuthContext, throttledEmptyReason, TRACKING_DAYS, type AuthContext } from "../_lib"
 import { keptThreads } from "../_kept"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { findHabits, validDecision, wordsOfMessage, neverId, type Decision, type Habit, type HabitThread, type Kept } from "@/lib/mail-habits"
@@ -43,9 +43,9 @@ async function decisionsOf(ctx: AuthContext): Promise<{ decisions: Decision[]; r
 }
 
 async function look(ctx: AuthContext, decisions: Decision[], own = "") {
-  const { threads, kept } = await keptThreads(ctx, TRACKING_DAYS, { fetchWhenEmpty: true })
+  const read = await keptThreads(ctx, TRACKING_DAYS, { fetchWhenEmpty: true })
   const mine = [...ctx.accounts.map(a => a.google_email), own].filter(Boolean)
-  return { ...findHabits(threads, mine, Date.now(), decisions, TRACKING_DAYS), kept }
+  return { ...findHabits(read.threads, mine, Date.now(), decisions, TRACKING_DAYS), kept: read.kept, read }
 }
 
 // The words each kept decision points at, read from the conversation it names: one small query, not the whole mail.
@@ -88,6 +88,11 @@ export async function GET(req: Request) {
 
     const found = await look(ctx, decisions, own)
 
+    // A read that had no kept copy and came back throttled is not "no habits":
+    // say so, so the section shows why instead of an empty state.
+    const blocked = throttledEmptyReason(found.read)
+    if (blocked) return NextResponse.json({ ok: false, error: blocked }, { status: 429 })
+
     // A decision points at one message. When that message has grown too old to be among what is read, the habit is still
     // known by its name, and the pointer is moved to a message that is there, so the words can go on being read back.
     const moved = found.habits.filter(h => h.moved && h.anchor)
@@ -116,7 +121,7 @@ export async function GET(req: Request) {
       })
     }
     return NextResponse.json({
-      ok: true, kept: found.kept, looked: found.looked,
+      ok: true, kept: found.kept, looked: found.looked, issues: found.read.issues,
       // Hidden already by a rule of the person's own, here or in Tidy up: not offered again.
       suggestions: found.habits.filter(h => (h.kind === "never_answered" ? !hidden(h, rules) && h.state !== "off" : !h.state)),
       on,
