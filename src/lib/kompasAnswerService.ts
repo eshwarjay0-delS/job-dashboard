@@ -240,8 +240,8 @@ function personaResume(text: string): string {
   return raw
 }
 
-function spokenSeed(resume: string): string {
-  if (usesHoustonPersona(resume)) return "I lead FortiGate-VM deployments across six AWS regions, with the HA clusters on the Gateway Load Balancer and Transit Gateway."
+function spokenSeed(resume: string | undefined): string {
+  if (usesHoustonPersona(resume || "")) return "I lead FortiGate-VM deployments across six AWS regions, with the HA clusters on the Gateway Load Balancer and Transit Gateway."
   return "I do this at Citi Bank. I pull the evidence, decide, and assign the ServiceNow ticket."
 }
 
