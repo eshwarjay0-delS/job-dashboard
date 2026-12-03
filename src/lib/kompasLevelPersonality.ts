@@ -13,7 +13,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { levelContract } from "./kompasLevelContract.ts"
+import { hasJargonList, levelContract } from "./kompasLevelContract.ts"
 import { openingSentences, poolSentences, type PersonalityKind, type PersonalityLevel } from "./kompasLevelPersonalityCopy.ts"
 
 export { openingSentences, poolSentences }
@@ -316,7 +316,7 @@ function onResumeFill(level: PersonalityLevel): string {
   const spec = BANDS[level]
   const kept: string[] = []
   const take = (sentence: string) => {
-    if (!sentence || OFF_RESUME.test(sentence)) return
+    if (!sentence || OFF_RESUME.test(sentence) || hasJargonList(sentence)) return
     if (wordCount(`${kept.join(" ")} ${sentence}`.trim()) > spec.max) return
     kept.push(sentence)
   }
@@ -334,7 +334,7 @@ export function coverLevelBand(level: string, question: string, text: string, re
   const band = !contract.quick && contract.score > 640 ? BANDS[name] : { min: contract.min, max: contract.max, target: contract.target }
   let out = String(text || "").replace(/(^|\s)(?:story(?:\s+\d+)?|probe habit)\s*:\s*/gi, "$1").replace(/\s+/g, " ").trim()
   if (!houston) return out
-  const sentences = sentencesOf(out).filter((sentence) => !OFF_RESUME.test(sentence))
+  const sentences = sentencesOf(out).filter((sentence) => !OFF_RESUME.test(sentence) && !hasJargonList(sentence))
   out = sentences.join(" ")
   if (wordCount(out) < band.min) {
     const filled = onResumeFill(name)
