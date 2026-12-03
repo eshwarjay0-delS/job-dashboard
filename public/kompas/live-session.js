@@ -141,7 +141,11 @@
   }
 
   function isStrongShort(text) {
-    return /\b(?:what(?:'s| is)|explain|describe|define)\s+(?:a\s+|an\s+|the\s+)?(?:SIEM|SOC|XSS|KQL|SAM|SQL)\b/i.test(correctSecurityAsr(text));
+    var t = correctSecurityAsr(text);
+    if (/\b(?:what(?:'s| is)|explain|describe|define)\s+(?:a\s+|an\s+|the\s+)?(?:SIEM|SOC|XSS|KQL|SAM|SQL)\b/i.test(t)) return true;
+    if (/\bsentinel\b/i.test(t) && /\b(?:how|what|explain|tell|works?|about|experience)\b/i.test(t)) return true;
+    if (/\bescalat\w*\b/i.test(t) && /\b(?:how|when|what|why|where|instant|do you|would you)\b/i.test(t)) return true;
+    return false;
   }
 
   function dangling(text) {
@@ -446,7 +450,7 @@
     var prev = "Interviewer";
     var answer = typeof answerFn === "function" ? answerFn : function (q) {
       var word = contentWords(q)[0] || "work";
-      return "I do this at Citi Bank. " + word + " is the point, and I assign the ServiceNow ticket.";
+      return "I lead the FortiGate-VM path. " + word + " is the point I answer from that work.";
     };
     (turns || []).forEach(function (turn) {
       var text = turn && turn.text;

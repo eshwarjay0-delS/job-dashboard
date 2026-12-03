@@ -535,9 +535,14 @@
   function sessionResumeText() {
     var resume = pageResume();
     var extra = memoryFacts();
-    if (/eshwarjay05/i.test(resume)) {
+    if (/eshwarjay05|fortinet|fortigate/i.test(resume)) {
       extra = extra.split("\n").filter(function (line) {
-        return !/jayeshwar44|jayeshwar24|eshwarjay06|10\+\s*years|sr\.?\s*servicenow|servicenow fso|servicenow csm/i.test(line);
+        return !/jayeshwar44|jayeshwar24|eshwarjay06|saint louis|st\.?\s*louis|10\+\s*years|sr\.?\s*servicenow|servicenow fso|servicenow csm/i.test(line);
+      }).join("\n");
+    }
+    if (/fortinet|fortigate/i.test(resume)) {
+      extra = extra.split("\n").filter(function (line) {
+        return !/servicenow|citi bank|cvs health|san diego|charter communications|accenture/i.test(line);
       }).join("\n");
     }
     return resume + (extra.trim() ? "\n" + extra.trim() : "");
@@ -561,6 +566,7 @@
     }).filter(function (line) {
       if (!line || line.split(/\s+/).length < 6) return false;
       if (/jayeshwar44|jayeshwar24|eshwarjay06|10\+\s*years[\s\S]{0,80}servicenow|sr\.?\s*servicenow development|servicenow fso|servicenow csm/i.test(line)) return false;
+      if (/fortinet|fortigate/i.test(String(resume || "")) && /servicenow|citi bank|cvs health|san diego|charter communications|accenture|jayeshwar44|saint louis|st\.?\s*louis/i.test(line)) return false;
       if (/^[^:]{0,56}:\s+\S/.test(line)) return false;
       if (/\b(?:using|via|with|for|and|to|of|the|a|an)\.?$/i.test(line)) return false;
       if (/\b(?:19|20)\d{2}\b/.test(line)) return false;

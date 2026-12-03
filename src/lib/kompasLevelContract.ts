@@ -193,7 +193,7 @@ export function fitLevelAnswer(text: string, contract: LevelContract): string {
       const shared = nowWords.filter((w) => prevSet.has(w)).length
       return shared / nowWords.length >= 0.85
     })
-    if (!key || /^having\b/i.test(sentence) || /^example:\s/i.test(sentence) || CANNED_FILLER.test(sentence) || GENERIC_FILLER.test(sentence) || BANNED_HEDGE.test(sentence) || RESUME_CATALOG.test(sentence) || /\bpages once\b|\bstory\s+\d+\s*:|\bonly when the question needs\b|\bby\s*%|\bprotects typed privileged accounts\b/i.test(sentence) || seen.has(key) || near || (open.split(" ").length >= 6 && openings.has(open))) continue
+    if (!key || /^having\b/i.test(sentence) || /^example:\s/i.test(sentence) || CANNED_FILLER.test(sentence) || GENERIC_FILLER.test(sentence) || BANNED_HEDGE.test(sentence) || RESUME_CATALOG.test(sentence) || /\bpages once\b|\b(?:story(?:\s+\d+)?|probe habit)\s*:|\bonly when the question needs\b|\bby\s*%|\bprotects typed privileged accounts\b/i.test(sentence) || seen.has(key) || near || (open.split(" ").length >= 6 && openings.has(open))) continue
     seen.add(key)
     if (open.split(" ").length >= 6) openings.add(open)
     kept.push(sentence)
@@ -255,7 +255,7 @@ const PACK_SCAFFOLD = /\b(?:story\s+\d+\s*:|tools\s*:|playbook\s*:|checklist\s*:
 /** A pack line the candidate can say. Labels, instructions, and empty metrics stay out. */
 export function spokenPackSentence(line: string): string {
   let s = String(line || "")
-    .replace(/^(?:[-•*]\s*)?(?:story\s+\d+|tools|playbook|metrics|checklist|probe\s+\d+|must mention|avoid|frame|director view|subject|citi story|cvs story)\s*:\s*/i, "")
+    .replace(/^(?:[-•*]\s*)?(?:story(?:\s+\d+)?|probe habit|tools|playbook|metrics|checklist|probe(?:\s+\d+)?|must mention|avoid|frame|director view|subject|citi story|cvs story)\s*:\s*/i, "")
     .replace(/\bmetrics\s*(?:i report)?\s*:\s*/gi, "")
     .replace(/\bby\s+\d+(?:\.\d+)?\s*%/gi, "")
     .replace(/\b\d+(?:\.\d+)?\s*%/g, "")

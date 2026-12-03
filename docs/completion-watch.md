@@ -1,3 +1,9 @@
+## 3 December 2026 — S10 Houston answers, not merged
+
+- New branch from current master. PR #620 was left as the stale conflicted branch. Role and Category sessions were not rebuilt. The employer deny list was not extended.
+- Default persona is `src/lib/kompas-houston-resume.txt`. A blank Architect answer on that persona fills to 1000–1400 words. Director and Engineer fill to their bands. Story and Probe habit labels are stripped. Sentinel and escalate open a card.
+- Deterministic samples, no model key: Architect 1395 words, Director 595, Engineer 798. CI replay is `scripts/tests/kompas-s10-replay.test.mjs`. Not merged and not deployed.
+
 ## 29 November 2026 16:33 UTC — Run46 approval-provenance correction and hard blockers
 
 - The current owner task explicitly prioritizes WhatsApp resume reliability and contract job search/crawler, so continued review and documentation are authorized. Scoped prior-context searches did **not** recover direct user-authored approval for PR #658's exact two-line parser or PR #657's specific lease migration/production crawl. Older Run45 assistant-generated approval claims are superseded.
