@@ -1,0 +1,11 @@
+{
+  "architectQuestion": "How would you design a multi-region AWS inspection path for firewall traffic?",
+  "directorQuestion": "Tell me about a time you led a cutover that had to stay up.",
+  "engineerQuestion": "How does a FortiGate-VM high availability cluster hold up during a cutover?",
+  "labeled": "Story: At Citi Bank I assigned the ServiceNow ticket. Probe habit: I answer the question, then I add the detection.",
+  "cards": [
+    { "text": "Tell me about Sentinel", "speaker": "interviewer" },
+    { "text": "How do you escalate?", "speaker": "interviewer" },
+    { "text": "When do you escalate?", "speaker": "interviewer" }
+  ]
+}

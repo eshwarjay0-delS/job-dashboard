@@ -29,7 +29,9 @@ import { routeAnswer, type JevRoute } from "@/lib/kompasJevRoute"
 import { answerRoute, bridgeFromResume, dropOffTopicResume, dropStreamSentence, gateDisplayedAnswer, HONEST_LINE, keepLongerAnswer, keepSpokenOpening, NARRATIVE_LINE } from "@/lib/kompasConsistency"
 import { levelAwareBand, visibleLengthBand } from "@/lib/kompasDissection"
 import { confidentVoice, dropUnaskedCerts, expandToBand, fitLevelAnswer, levelContract, repairIntroHeadline, wordCount } from "@/lib/kompasLevelContract"
-import { getPack, OWNER_RESUME, ownerResumeForPack, packDrillRules, packFrame, packGrounding, sanitizePackNotes } from "./kompasPacks/index.ts"
+import { getPack, ownerResumeForPack, packDrillRules, packFrame, packGrounding, sanitizePackNotes } from "./kompasPacks/index.ts"
+import { HOUSTON_RESUME } from "./kompasHonestyGate.ts"
+import { coverLevelBand, usesHoustonPersona } from "./kompasLevelPersonality.ts"
 import { dropUnknownEmployers } from "@/lib/kompasResume"
 import { jdOnlyExperience, ungroundedProducts } from "@/lib/kompasAnswerPresentation"
 import { questionKernel } from "@/lib/kompasIntentKernel"
@@ -232,6 +234,17 @@ async function fetchOpenRouter(
 }
 
 /** One real continuation. Never stock sentences. If the model adds nothing new, the level band still fills. */
+function personaResume(text: string): string {
+  const raw = String(text || "")
+  if (!raw.trim() || /jayeshwar44|saint louis|st\.?\s*louis/i.test(raw)) return HOUSTON_RESUME
+  return raw
+}
+
+function spokenSeed(resume: string): string {
+  if (usesHoustonPersona(resume)) return "I lead FortiGate-VM deployments across six AWS regions, with the HA clusters on the Gateway Load Balancer and Transit Gateway."
+  return "I do this at Citi Bank. I pull the evidence, decide, and assign the ServiceNow ticket."
+}
+
 async function extendLevelOnce(job: AnswerJob, text: string, signal: AbortSignal): Promise<string> {
   const contract = levelContract(job.level, job.question)
   const base = fitLevelAnswer(job.packText ? confidentVoice(dropUnaskedCerts(text, job.question)) : text, contract)
@@ -256,7 +269,7 @@ async function extendLevelOnce(job: AnswerJob, text: string, signal: AbortSignal
         const direct = await callLLM({ keys: resolveKeys({}), purpose: "kompas:answer", tier: "light", system: job.system, user, maxTokens, timeoutMs: 15000 })
         return { text: direct.text }
       }
-      try { return await fetchOpenRouter(job.orKey as string, models[lane], job.system, user, Math.min(maxTokens, job.level === "architect" ? 900 : maxTokens), signal) }
+      try { return await fetchOpenRouter(job.orKey as string, models[lane], job.system, user, maxTokens, signal) }
       catch (e) { if (signal.aborted) throw e; lane += 1 }
     }
   }
@@ -704,7 +717,7 @@ async function streamAnswer(req: NextRequest, job: AnswerJob): Promise<Response>
         emit({ type: "meta", ...metaBase, streamPolicy: job.streamPolicy })
         if (!levelContract(job.level, job.question).quick && (job.packText || job.resume)) {
           const draft = expandToBand(
-            "I do this at Citi Bank. I pull the evidence, decide, and assign the ServiceNow ticket.",
+            spokenSeed(job.resume),
             levelContract(job.level, job.question),
             job.packText || String(job.resume || ""),
             job.question,
@@ -757,7 +770,7 @@ async function streamAnswer(req: NextRequest, job: AnswerJob): Promise<Response>
             const began = Date.now()
             timing.lane += (timing.lane ? ">" : "") + `openrouter:${shortModel(model)}${tag}`
             try {
-              const usage = await streamOpenRouter(job.orKey as string, model, job.system, job.userText, job.level === "architect" ? Math.min(job.plan.maxTokens, 1200) : job.plan.maxTokens, onDelta, signal)
+              const usage = await streamOpenRouter(job.orKey as string, model, job.system, job.userText, job.plan.maxTokens, onDelta, signal)
               const tail = titler.flush()
               if (tail) onDelta(tail)
               if (cutShort(usage.finish, raw, job.plan.words)) {
@@ -923,7 +936,7 @@ async function streamAnswer(req: NextRequest, job: AnswerJob): Promise<Response>
           }
         }
         if (!raw.trim()) {
-          const filled = expandToBand(localSpokenAnswer(job.question, `${job.resume || ""}\n${job.packText || ""}`) || "I do this at Citi Bank. I pull the evidence, decide, and assign the ServiceNow ticket.", levelContract(job.level, job.question), job.packText || job.resume || "", job.question, String(job.resume || ""), true)
+          const filled = expandToBand(localSpokenAnswer(job.question, `${job.resume || ""}\n${job.packText || ""}`) || spokenSeed(job.resume), levelContract(job.level, job.question), job.packText || job.resume || "", job.question, String(job.resume || ""), true)
           if (filled.trim()) {
             raw = filled
             lastErr = ""
@@ -969,7 +982,7 @@ async function streamAnswer(req: NextRequest, job: AnswerJob): Promise<Response>
         const settled = await finishSpoken(job, finalText)
         if (settled.providerError || !settled.text.trim()) {
           const seed = settled.providerError || isProviderErrorAnswer(finalText) || isProviderErrorAnswer(raw)
-            ? "I do this at Citi Bank. I pull the evidence, decide, and assign the ServiceNow ticket."
+            ? spokenSeed(job.resume)
             : (finalText || raw)
           const filled = expandToBand(seed, levelContract(job.level, job.question), job.packText || job.resume || "", job.question, String(job.resume || ""), true)
             .replace(/\b(?:Error:\s*)?429 Too Many Requests\.?\s*/gi, "")
@@ -989,7 +1002,7 @@ async function streamAnswer(req: NextRequest, job: AnswerJob): Promise<Response>
         if (opener) finalText = withOpener(finalText, opener)
         if (job.resumeState && job.resumeState !== "grounded") finalText = enforceResumeState(finalText, job.resumeState).text
         finalText = dropOffTopicResume(job.question, job.jd || "", keepSpokenOpening(onScreen, keepLongerAnswer(raw.trim(), finalText, job.question, job.jd || "")))
-        finalText = await extendLevelOnce(job, finalText, signal)
+        finalText = coverLevelBand(job.level, job.question, await extendLevelOnce(job, finalText, signal), job.resume || "")
         if (!String(raw || "").trim() && earlyDraft && wordCount(finalText) < wordCount(earlyDraft)) finalText = earlyDraft
         repair = settleRepair(job, repair, finalText)
         // Personal history is held back until guards have run. Even if unchanged,
@@ -1058,7 +1071,7 @@ async function jsonAnswer(req: NextRequest, job: AnswerJob): Promise<NextRespons
       const runLane = async (model: string) => {
         const began = Date.now()
         try {
-          const r = await fetchOpenRouter(job.orKey as string, model, job.system, job.userText, job.level === "architect" ? Math.min(job.plan.maxTokens, 1200) : job.plan.maxTokens, signal)
+          const r = await fetchOpenRouter(job.orKey as string, model, job.system, job.userText, job.plan.maxTokens, signal)
           const split = splitTitle(r.text)
           raw = split.body
           jsonTitle = split.title
@@ -1150,7 +1163,7 @@ async function jsonAnswer(req: NextRequest, job: AnswerJob): Promise<NextRespons
     if (local) { raw = local; lastErr = ""; servedModel = "local-resume"; servedProvider = "local" }
   }
   if (!raw.trim()) {
-    raw = expandToBand("I do this at Citi Bank. I pull the evidence, decide, and assign the ServiceNow ticket.", levelContract(job.level, job.question), job.packText || job.resume || "", job.question, String(job.resume || ""), true)
+    raw = expandToBand(spokenSeed(job.resume), levelContract(job.level, job.question), job.packText || job.resume || "", job.question, String(job.resume || ""), true)
     if (raw.trim()) { lastErr = ""; servedModel = "pack-fill"; servedProvider = "local" }
   }
   const degraded = !raw.trim()
@@ -1202,7 +1215,7 @@ async function jsonAnswer(req: NextRequest, job: AnswerJob): Promise<NextRespons
     const gated = gateDisplayedAnswer({ question: job.question, raw: out, source: job.sourceText || "", resume: job.resume || "", jd: job.jd || "", previous: job.previousAnswer || "" })
     if (gated.text.trim()) out = gated.text
   } catch { /* the settled answer stands */ }
-  out = await extendLevelOnce(job, out, signal)
+  out = coverLevelBand(job.level, job.question, await extendLevelOnce(job, out, signal), job.resume || "")
   if (!out.trim()) return NextResponse.json({ error: "Nothing to answer.", quiet: true }, { status: 400, headers: NO_STORE })
   void lastErr
   return NextResponse.json({
@@ -1438,7 +1451,7 @@ export async function answerForVerifiedUser(request: NextRequest, user: { id: st
   const suppliedResume = str(config.resume, 60000) || str(body.resume, 60000)
   const packId = str(body.packId, 80)
   const pack = getPack(packId)
-  let resumeSrc = !suppliedResume || /jayeshwar44|fortinet|fortigate/i.test(suppliedResume) ? OWNER_RESUME : suppliedResume
+  let resumeSrc = personaResume(suppliedResume)
   resumeSrc = ownerResumeForPack(resumeSrc, packId)
   const jdSrc = str(config.jd, 8000)
   const docsSrc = str(config.documents, 8000)
@@ -1892,7 +1905,7 @@ export async function speakableBridge(input: { turns?: Array<{ who?: string; tex
   const question = String(input?.question || turns.filter((t) => t).slice(-1)[0] || "").replace(/\s+/g, " ").trim()
   const words = new Set(question.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 4 && !/^(about|would|could|should|there|their|where|yourself)$/.test(w)))
   const resumeText = String(input?.resume || "").trim()
-  const resume = !resumeText || /jayeshwar44|fortinet|fortigate/i.test(resumeText) ? OWNER_RESUME : resumeText
+  const resume = personaResume(resumeText)
   const lines = resume.split(/\n+/).map((line) => line.replace(/^[\s•▪●\-*]+/, "").trim()).filter((line) => line.split(/\s+/).length >= 8 && !/i handle cybersecurity operations for the bank/i.test(line))
   const ranked = lines.map((line) => ({
     line,

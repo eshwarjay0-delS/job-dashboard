@@ -13,6 +13,7 @@
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { levelContract } from "./kompasLevelContract.ts"
 import { openingSentences, poolSentences, type PersonalityKind, type PersonalityLevel } from "./kompasLevelPersonalityCopy.ts"
 
 export { openingSentences, poolSentences }
@@ -299,6 +300,56 @@ export function assessAnswer(question: string, level: string, text: string): Ass
     banned, bannedHits: bannedList, topic, hedges, hedgeHits: hedgeList, style, styleHits,
     ok: wordBand && employer && banned && topic && hedges && style,
   }
+}
+
+const OFF_RESUME = /\b(?:servicenow|service now|citi bank|cvs health|city of san diego|san diego|charter communications|accenture|jayeshwar44|saint louis|st\.?\s*louis)\b/i
+
+/** The Fortinet summary is the default persona. A Role resume that already names Citi stays on that drill. */
+export function usesHoustonPersona(resume: string): boolean {
+  const text = String(resume || "")
+  if (!text.trim()) return true
+  if (/jayeshwar44|saint louis|st\.?\s*louis/i.test(text)) return true
+  return /fortinet|fortigate/i.test(text) && !/\bciti bank\b/i.test(text)
+}
+
+function onResumeFill(level: PersonalityLevel): string {
+  const spec = BANDS[level]
+  const kept: string[] = []
+  const take = (sentence: string) => {
+    if (!sentence || OFF_RESUME.test(sentence)) return
+    if (wordCount(`${kept.join(" ")} ${sentence}`.trim()) > spec.max) return
+    kept.push(sentence)
+  }
+  for (const sentence of poolSentences(level)) take(sentence)
+  const kinds: PersonalityKind[] = level === "director" ? ["intro", "behavioral"] : ["intro", "technical", "design", "behavioral", "migration"]
+  for (const kind of kinds) for (const sentence of openingSentences(level, kind)) take(sentence)
+  return kept.join(" ").replace(/\s+/g, " ").trim()
+}
+
+/** Strip pack labels. On the Houston persona, drop any other profile and fill a short answer up to the level band. */
+export function coverLevelBand(level: string, question: string, text: string, resume = ""): string {
+  const name = asLevel(level)
+  const houston = usesHoustonPersona(resume)
+  const contract = levelContract(name, question)
+  const band = !contract.quick && contract.score > 640 ? BANDS[name] : { min: contract.min, max: contract.max, target: contract.target }
+  let out = String(text || "").replace(/(^|\s)(?:story(?:\s+\d+)?|probe habit)\s*:\s*/gi, "$1").replace(/\s+/g, " ").trim()
+  if (!houston) return out
+  const sentences = sentencesOf(out).filter((sentence) => !OFF_RESUME.test(sentence))
+  out = sentences.join(" ")
+  if (wordCount(out) < band.min) {
+    const filled = onResumeFill(name)
+    if (wordCount(filled) >= wordCount(out)) out = filled
+  }
+  if (wordCount(out) > band.max) {
+    const kept: string[] = []
+    for (const sentence of sentencesOf(out)) {
+      const next = `${kept.join(" ")} ${sentence}`.trim()
+      if (wordCount(next) > band.max) break
+      kept.push(sentence)
+    }
+    if (kept.length) out = kept.join(" ")
+  }
+  return out.trim()
 }
 
 export function fallbackAnswer(level: string, question: string): string {
