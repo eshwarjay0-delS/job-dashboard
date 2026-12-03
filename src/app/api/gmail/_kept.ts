@@ -6,7 +6,7 @@
 
 import { classifyEmail } from "@/lib/email-classifier"
 import { snapshotThreads } from "@/lib/gmailSnapshot"
-import { fetchClassifiedThreads, gmailCacheClient, TRACKING_DAYS, type AccountIssue, type AuthContext, type ClassifiedThread } from "./_lib"
+import { fetchClassifiedThreads, gmailCacheClient, readPages, TRACKING_DAYS, type AccountIssue, type AuthContext, type ClassifiedThread } from "./_lib"
 
 // The same repair the list makes when the classifier has learned something since a thread was kept, here in memory only.
 function reclassified(t: ClassifiedThread): ClassifiedThread {
@@ -40,12 +40,14 @@ export async function keptThreads(ctx: AuthContext, days = TRACKING_DAYS, opts: 
     return { threads, kept: true, issues: [] }
   }
   try {
-    const rows: Array<{ data: unknown }> = []
     // The kept copy is read through the service-role client: in owner mode
     // the anon client runs as role `anon` with auth.uid() NULL, so the RLS
     // policy `auth.uid() = user_id` hides every row (see _lib.ts).
+    // Pages in parallel, not one round trip per 500 rows: the kept mail is
+    // ~2,000 rows, and the sequential loop was most of the wait on every
+    // Gmail endpoint. Same rows, same order, capped at 3,000 as before.
     const db = gmailCacheClient(ctx.supabase)
-    for (let offset = 0; offset < 3000; offset += 500) {
+    const rows = await readPages<{ data: unknown }>(async (offset, limit) => {
       const page = await db
         .from("mfit_gmail_threads")
         .select("data")
@@ -53,11 +55,10 @@ export async function keptThreads(ctx: AuthContext, days = TRACKING_DAYS, opts: 
         .gt("latest_ts", cutoff)
         .order("latest_ts", { ascending: false })
         .order("account_id").order("thread_id")
-        .range(offset, offset + 499)
+        .range(offset, offset + limit - 1)
       if (page.error) throw page.error
-      rows.push(...(page.data || []))
-      if ((page.data || []).length < 500) break
-    }
+      return page.data || []
+    }, { maxRows: 3000 })
     const threads = rows
       .map(r => r.data as ClassifiedThread)
       .filter(t => Array.isArray(t?.messages) && t.messages.length > 0 && enabled.has(String(t.accountEmail || "").toLowerCase()))

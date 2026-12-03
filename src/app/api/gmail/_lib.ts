@@ -272,14 +272,39 @@ async function cacheAvailable(sb: Sb): Promise<boolean> {
   return !error
 }
 
+// Read a Supabase table in parallel pages instead of one page per round trip.
+// The kept mail is ~2,000 rows: reading it a page at a time cost a round
+// trip per 500 rows on every Gmail request, which is most of why the
+// overview, papers and interviews endpoints took 4–20 seconds. Pages are
+// fetched in batches of 6; a short page ends the read, and rows come back
+// in page order, exactly as the sequential loop returned them.
+export async function readPages<T>(fetchPage: (offset: number, limit: number) => Promise<T[]>, opts: { pageSize?: number; batchPages?: number; maxRows?: number } = {}): Promise<T[]> {
+  const pageSize = opts.pageSize ?? 500
+  const batchPages = opts.batchPages ?? 6
+  const maxRows = opts.maxRows ?? 6000
+  const out: T[] = []
+  let offset = 0
+  while (offset < maxRows) {
+    const offsets = Array.from({ length: batchPages }, (_, i) => offset + i * pageSize).filter(o => o < maxRows)
+    const pages = await Promise.all(offsets.map(o => fetchPage(o, pageSize)))
+    let short = false
+    for (const p of pages) {
+      out.push(...p)
+      if (p.length < pageSize) { short = true; break }
+    }
+    if (short) break
+    offset += batchPages * pageSize
+  }
+  return out
+}
+
 function threadLatestTs(t: ClassifiedThread): number {
   return Math.max(0, ...t.messages.map(m => Number(m.internalDate || 0)))
 }
 
 async function readCachedThreads(sb: Sb, userId: string, days: number, account?: string): Promise<ClassifiedThread[]> {
   const cutoff = Date.now() - Math.min(Math.max(days, 1), TRACKING_DAYS) * 86_400_000
-  const data: Array<{ data: unknown }> = []
-  for (let offset = 0; ; offset += 500) {
+  const data = await readPages<{ data: unknown }>(async (offset, limit) => {
     let query = gmailCacheClient(sb)
     .from("mfit_gmail_threads")
     .select("data")
@@ -287,13 +312,12 @@ async function readCachedThreads(sb: Sb, userId: string, days: number, account?:
     .gt("latest_ts", cutoff)
     .order("latest_ts", { ascending: false })
     .order("account_id").order("thread_id")
-    .range(offset, offset + 499)
+    .range(offset, offset + limit - 1)
     if (account) query = query.eq("account_email", account)
     const page = await query
     if (page.error) throw page.error
-    data.push(...(page.data || []))
-    if ((page.data || []).length < 500) break
-  }
+    return page.data || []
+  })
   return (data || []).map((r: { data: unknown }) => {
     const t = r.data as ClassifiedThread
     let healed = false
