@@ -1,3 +1,5 @@
+## 2026-12-03 — #669 awaits deploy: 1e2d987 merged without a ship marker, so Vercel skipped the build
+
 ## 2026-12-03 — S10 ship: #669 is on master as 19040bb5 and this pull request is the deploy
 
 ## 2026-12-03 — S10: Houston persona, Architect band, live cards
