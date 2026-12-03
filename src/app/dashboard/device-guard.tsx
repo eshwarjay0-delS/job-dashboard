@@ -52,7 +52,14 @@ export default function DeviceGuard({ children }: { children: ReactNode }) {
   }, [])
 
   if (state === "checking") {
-    return <div style={{padding:40,color:"var(--text-muted)"}}>Verifying this device…</div>
+    // Non-blocking (3 Dec 2026): the check used to hold every dashboard
+    // page on "Verifying this device…" for 15–25 seconds while the page
+    // loaded and hydrated — the register call itself answers in under a
+    // second when enforcement is off, so the wait was the gate, not the
+    // check. The page renders at once and the check runs behind it; a
+    // device over the limit still lands on the blocked screen the moment
+    // the answer arrives. The limit itself is unchanged.
+    return <>{children}</>
   }
   if (state === "blocked") {
     return (

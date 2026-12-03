@@ -184,7 +184,7 @@ async function fetchAll(force: boolean, expectedUserKey: string | null): Promise
     await Promise.all([
       getJSON<{ mails: Mail[]; issues?: GmailData["issues"]; snapshotNotice?: string | null }>(`/api/gmail/threads?days=30&max=50${force ? "&fresh=1" : ""}`),
       getJSON<{ applications: App[]; issues?: GmailData["issues"] }>("/api/gmail/tracker?days=60"),
-      getJSON<{ interviews: Interview[]; issues?: GmailData["issues"] }>("/api/gmail/interviews?days=60"),
+      getJSON<{ interviews: Interview[]; issues?: GmailData["issues"] }>("/api/gmail/interviews?days=90"),
       getJSON<{ steps: Step[]; issues?: GmailData["issues"] }>("/api/gmail/workflow-steps"),
       getJSON<{ domains: GmailData["unfollowed"] }>("/api/gmail/unfollowed"),
       getJSON<{ drafts: GmailData["drafts"] }>("/api/gmail/drafts"),
