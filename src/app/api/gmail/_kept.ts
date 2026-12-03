@@ -6,7 +6,7 @@
 
 import { classifyEmail } from "@/lib/email-classifier"
 import { snapshotThreads } from "@/lib/gmailSnapshot"
-import { fetchClassifiedThreads, TRACKING_DAYS, type AccountIssue, type AuthContext, type ClassifiedThread } from "./_lib"
+import { fetchClassifiedThreads, gmailCacheClient, TRACKING_DAYS, type AccountIssue, type AuthContext, type ClassifiedThread } from "./_lib"
 
 // The same repair the list makes when the classifier has learned something since a thread was kept, here in memory only.
 function reclassified(t: ClassifiedThread): ClassifiedThread {
@@ -41,8 +41,12 @@ export async function keptThreads(ctx: AuthContext, days = TRACKING_DAYS, opts: 
   }
   try {
     const rows: Array<{ data: unknown }> = []
+    // The kept copy is read through the service-role client: in owner mode
+    // the anon client runs as role `anon` with auth.uid() NULL, so the RLS
+    // policy `auth.uid() = user_id` hides every row (see _lib.ts).
+    const db = gmailCacheClient(ctx.supabase)
     for (let offset = 0; offset < 3000; offset += 500) {
-      const page = await ctx.supabase
+      const page = await db
         .from("mfit_gmail_threads")
         .select("data")
         .eq("user_id", ctx.userId)

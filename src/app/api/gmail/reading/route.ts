@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { findSnapshotThread } from "@/lib/gmailSnapshot"
-import { requireAuth, isAuthContext, fetchClassifiedThreads } from "../_lib"
+import { requireAuth, isAuthContext, fetchClassifiedThreads, gmailCacheClient } from "../_lib"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { readThread, type ThreadLike } from "@/lib/mail-reading"
 
@@ -32,7 +32,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ ok: true, id, ...readThread(thread, mine), ...(ctx.quotaFallback.notice ? { snapshotNotice: ctx.quotaFallback.notice } : {}) })
     }
     try {
-      const rows = await ctx.supabase.from("mfit_gmail_threads").select("data, account_email").eq("user_id", ctx.userId).eq("thread_id", id).limit(8)
+      const rows = await gmailCacheClient(ctx.supabase).from("mfit_gmail_threads").select("data, account_email").eq("user_id", ctx.userId).eq("thread_id", id).limit(8)
       const found = (rows.data || []) as Array<{ data: ThreadLike; account_email: string }>
       const row = found.find(r => !account || String(r.account_email || "").toLowerCase() === account)
       if (row?.data?.messages?.length) thread = row.data

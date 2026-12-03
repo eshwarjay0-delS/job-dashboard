@@ -358,7 +358,13 @@ async function loadShared(force: boolean): Promise<Loaded> {
         listeners.forEach(hear => hear(kept))
         return kept
       }
-      shared = userKey ? { userKey, data, at: Date.now() } : null
+      // A stale saved copy must not be stamped as checked "now": updatedAt
+      // drives the "Live" pill, and stamping a saved copy with Date.now()
+      // made the inbox claim "Live · just now" while showing days-old mail.
+      // Stamp the copy's own time instead, so the pill falls back to
+      // "Updated {when}" once the copy is over an hour old.
+      const at = data.stale ? (data.snapshotAt ?? Date.now()) : Date.now()
+      shared = userKey ? { userKey, data, at } : null
       listeners.forEach(hear => hear(data))
     }
     return data

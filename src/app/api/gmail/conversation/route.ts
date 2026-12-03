@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { findSnapshotThread } from "@/lib/gmailSnapshot"
-import { requireAuth, isAuthContext, threadsToMails, type ClassifiedThread } from "../_lib"
+import { requireAuth, isAuthContext, threadsToMails, gmailCacheClient, type ClassifiedThread } from "../_lib"
 import { checkRateLimit } from "@/lib/rateLimit"
 
 // GET /api/gmail/conversation?id=<thread id>&account=<the inbox it is in, when known>
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
       const mail = threadsToMails([found])[0]
       return NextResponse.json({ ok: true, mail, ...(ctx.quotaFallback.notice ? { snapshotNotice: ctx.quotaFallback.notice } : {}) })
     }
-    const rows = await ctx.supabase.from("mfit_gmail_threads").select("data, account_email").eq("user_id", ctx.userId).eq("thread_id", id).limit(8)
+    const rows = await gmailCacheClient(ctx.supabase).from("mfit_gmail_threads").select("data, account_email").eq("user_id", ctx.userId).eq("thread_id", id).limit(8)
     const found = ((rows.data || []) as Array<{ data: ClassifiedThread; account_email: string }>)
       .filter(r => Array.isArray(r.data?.messages) && r.data.messages.length > 0 && enabled.has(String(r.account_email || "").toLowerCase()))
     const row = found.find(r => !account || String(r.account_email || "").toLowerCase() === account)
