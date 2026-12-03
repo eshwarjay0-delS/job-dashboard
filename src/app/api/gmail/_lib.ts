@@ -3,6 +3,7 @@
 // to match the dashboard _suite/sample.ts interfaces.
 
 import { createClient } from "@/lib/supabase/server"
+import { createServiceClient } from "@/lib/supabase/service"
 import { getGoogleWorkspaceAccessToken, listGoogleWorkspaceAccounts } from "@/lib/googleWorkspace"
 import { loadWorkspaceAccounts, snapshotThreads } from "@/lib/gmailSnapshot"
 import { classifyEmail, type EmailCategory } from "@/lib/email-classifier"
@@ -221,8 +222,53 @@ const CACHE_FRESH_MS = 5 * 60 * 1000
 type Sb = Awaited<ReturnType<typeof createClient>>
 type GwAccount = { id: string; google_email: string; gmail_enabled: boolean }
 
+// ── Which Supabase client the Gmail cache uses ─────────────────────────────
+// The cache tables (mfit_gmail_threads / mfit_gmail_sync) carry RLS policies
+// `auth.uid() = user_id`. In owner/skip-login mode the server's Supabase
+// client sends the anon key as its bearer token, so PostgREST runs as role
+// `anon` with auth.uid() NULL: every cache write is refused with 403/42501
+// and every cache read returns zero rows. The write failures were swallowed,
+// so no sync state was ever recorded and the 5-minute freshness gate could
+// never engage — every page load and 2-minute pulse re-ran the full Gmail
+// fetch for all accounts and Google throttled us (403 userRateLimitExceeded).
+// The cache is server-side only and every query below is scoped by user_id,
+// so it goes through the service-role client — the same pattern as
+// listGoogleWorkspaceAccounts and the crawl cron. If the service key is not
+// configured, fall back to the caller's client (old behaviour).
+let cacheService: ReturnType<typeof createServiceClient> | null = null
+let cacheServiceTried = false
+export function gmailCacheClient(fallback: Sb): Sb {
+  if (!cacheServiceTried) {
+    cacheServiceTried = true
+    try { cacheService = createServiceClient() } catch { cacheService = null }
+  }
+  return (cacheService ?? fallback) as Sb
+}
+
+/**
+ * A readable message for any thrown value. PostgREST failures arrive as the
+ * parsed JSON error body — a plain object, not an Error — so String(e) used
+ * to render them as "[object Object]" and the real cause (e.g. an RLS
+ * refusal) was lost. Prefer message, then details/hint/code.
+ */
+export function errorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message
+  if (e && typeof e === "object") {
+    const o = e as Record<string, unknown>
+    const parts = [o.message, o.details, o.hint, o.code]
+      .filter((v): v is string => typeof v === "string" && v.length > 0)
+    if (parts.length) return parts.join(" — ")
+    try {
+      const json = JSON.stringify(e)
+      if (json && json !== "{}") return json.slice(0, 200)
+    } catch { /* fall through */ }
+    return "[object Object]"
+  }
+  return String(e)
+}
+
 async function cacheAvailable(sb: Sb): Promise<boolean> {
-  const { error } = await sb.from("mfit_gmail_sync").select("user_id").limit(1)
+  const { error } = await gmailCacheClient(sb).from("mfit_gmail_sync").select("user_id").limit(1)
   return !error
 }
 
@@ -234,7 +280,7 @@ async function readCachedThreads(sb: Sb, userId: string, days: number, account?:
   const cutoff = Date.now() - Math.min(Math.max(days, 1), TRACKING_DAYS) * 86_400_000
   const data: Array<{ data: unknown }> = []
   for (let offset = 0; ; offset += 500) {
-    let query = sb
+    let query = gmailCacheClient(sb)
     .from("mfit_gmail_threads")
     .select("data")
     .eq("user_id", userId)
@@ -262,7 +308,7 @@ async function readCachedThreads(sb: Sb, userId: string, days: number, account?:
     if (healed) {
       // Persist the healed classification so the next read is already correct.
       const nt = { ...t, messages }
-      sb.from("mfit_gmail_threads")
+      gmailCacheClient(sb).from("mfit_gmail_threads")
         .update({ data: nt, updated_at: new Date().toISOString() })
         .eq("user_id", userId)
         .eq("thread_id", t.threadId)
@@ -285,12 +331,12 @@ async function upsertCachedThreads(sb: Sb, userId: string, acct: GwAccount, thre
     data: t,
     updated_at: new Date().toISOString(),
   }))
-  const { error } = await sb.from("mfit_gmail_threads").upsert(rows, { onConflict: "user_id,account_id,thread_id" })
+  const { error } = await gmailCacheClient(sb).from("mfit_gmail_threads").upsert(rows, { onConflict: "user_id,account_id,thread_id" })
   if (error) throw error
 }
 
 async function getSyncState(sb: Sb, userId: string, accountId: string): Promise<{ last_sync_at: string | null; days_synced: number } | null> {
-  const { data, error } = await sb
+  const { data, error } = await gmailCacheClient(sb)
     .from("mfit_gmail_sync")
     .select("last_sync_at,days_synced")
     .eq("user_id", userId)
@@ -301,7 +347,7 @@ async function getSyncState(sb: Sb, userId: string, accountId: string): Promise<
 }
 
 async function setSyncState(sb: Sb, userId: string, accountId: string, days: number): Promise<void> {
-  const { error } = await sb.from("mfit_gmail_sync").upsert(
+  const { error } = await gmailCacheClient(sb).from("mfit_gmail_sync").upsert(
     { user_id: userId, account_id: accountId, last_sync_at: new Date().toISOString(), days_synced: days },
     { onConflict: "user_id,account_id" },
   )
@@ -377,7 +423,7 @@ async function fetchAccountThreads(
       if (r.status !== "fulfilled") {
         failed++
         if (!rateLimit) {
-          const msg = r.reason instanceof Error ? r.reason.message : String(r.reason ?? "")
+          const msg = errorMessage(r.reason)
           if (msg.includes("RATE_LIMIT:")) rateLimit = { retryAfterSec: errorRetryAfterSec(r.reason) ?? 60 }
         }
         continue
@@ -453,7 +499,7 @@ export async function scanApplicationHistory(ctx: AuthContext, account: string, 
 }
 
 function toIssue(acct: GwAccount, e: unknown): AccountIssue {
-  const msg = e instanceof Error ? e.message : String(e)
+  const msg = errorMessage(e)
   if (/invalid_grant/i.test(msg)) {
     return { account: acct.google_email, reason: `Google access failed: ${msg}`.slice(0, 160) }
   }

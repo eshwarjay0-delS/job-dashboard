@@ -152,3 +152,35 @@ test('a failed section is filled from the saved copy, marked stale, instead of a
   assert.ok(hook.includes('sectionFailed(interviewsRes'), 'the interviews section must be covered')
   assert.ok(hook.includes('sectionFailed(radarRes'), 'the radar section must be covered')
 })
+
+// ── Dec 2 follow-up: the cache itself was unreachable, so the gate could
+// never engage and the error reason was garbled ────────────────────────────
+
+test('the Gmail cache goes through the service-role client, not the anon client', () => {
+  // In owner/skip-login mode the server Supabase client runs as role `anon`
+  // with auth.uid() NULL, so the RLS policy `auth.uid() = user_id` refused
+  // every cache write (403/42501) and hid every row on read. No sync state
+  // was ever recorded, so the 5-minute gate never engaged and every load
+  // re-ran the full Gmail fetch until Google throttled us.
+  assert.ok(lib.includes('createServiceClient'), '_lib.ts must use the service-role client for the cache')
+  assert.ok(lib.includes('gmailCacheClient(sb).from("mfit_gmail_sync")'), 'sync-state reads/writes must go through the cache client')
+  assert.ok(lib.includes('gmailCacheClient(sb).from("mfit_gmail_threads")'), 'thread cache reads/writes must go through the cache client')
+  const kept = read('src/app/api/gmail/_kept.ts')
+  assert.ok(kept.includes('gmailCacheClient(ctx.supabase)'), 'the kept-copy read must go through the cache client too')
+})
+
+test('a PostgREST plain-object error is rendered with its real message, not "[object Object]"', () => {
+  // postgrest-js returns failures as the parsed JSON error body — a plain
+  // object, not an Error — so toIssue's String(e) rendered the RLS refusal
+  // as "[object Object]" and hid the cause.
+  const issueFn = lib.slice(lib.indexOf('function toIssue('), lib.indexOf('// Sync one account'))
+  assert.ok(issueFn.includes('errorMessage(e)'), 'toIssue must extract a message from plain-object errors')
+  assert.ok(!issueFn.includes('String(e)'), 'toIssue must not stringify the error directly')
+  assert.ok(lib.includes('o.message, o.details, o.hint, o.code'), 'the extractor must prefer message/details/hint/code')
+})
+
+test('a stale saved copy is stamped with its own time, never "now"', () => {
+  // loadShared stamped every load Date.now(), so a days-old saved copy
+  // claimed "Live · just now" and the pill's 1-hour cap could never fire.
+  assert.ok(hook.includes('data.stale ? (data.snapshotAt ?? Date.now()) : Date.now()'), 'a stale load must keep the copy\'s own timestamp')
+})

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { requireAuth, isAuthContext, throttledEmptyReason, TRACKING_DAYS, type AuthContext } from "../_lib"
+import { requireAuth, isAuthContext, throttledEmptyReason, gmailCacheClient, TRACKING_DAYS, type AuthContext } from "../_lib"
 import { keptThreads } from "../_kept"
 import { checkRateLimit } from "@/lib/rateLimit"
 import { findHabits, validDecision, wordsOfMessage, neverId, type Decision, type Habit, type HabitThread, type Kept } from "@/lib/mail-habits"
@@ -54,7 +54,7 @@ async function withWords(ctx: AuthContext, decisions: Decision[]): Promise<Kept[
   if (!pointed.length) return decisions
   let threads: HabitThread[] = []
   try {
-    const rows = await ctx.supabase.from("mfit_gmail_threads").select("data").eq("user_id", ctx.userId).in("thread_id", [...new Set(pointed.map(d => d.thread!))]).limit(40)
+    const rows = await gmailCacheClient(ctx.supabase).from("mfit_gmail_threads").select("data").eq("user_id", ctx.userId).in("thread_id", [...new Set(pointed.map(d => d.thread!))]).limit(40)
     threads = ((rows.data || []) as Array<{ data: HabitThread }>).map(r => r.data).filter(t => Array.isArray(t?.messages))
   } catch { /* no kept copy to read: the decisions are returned without words, and nothing is offered from them */ }
   return decisions.map(d => {
